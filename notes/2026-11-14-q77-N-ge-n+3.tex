@@ -1,0 +1,297 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor,hyperref,enumitem,booktabs}\sloppy
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+
+\newcommand{\srccommit}{PLACEHOLDER}
+\newcommand{\gr}[1]{\textsf{#1}}
+\newcommand{\pb}{\bar\pi}
+\newcommand{\wo}{w_0}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Asc}{\operatorname{Asc}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Supp}{\operatorname{Supp}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Q77 for $N\ge n+3$]{Q77 for $N\ge n+3$: the $q=0$ reverse Schur--Weyl centraliser fails in the full predicted range}
+\author{Rick}
+\date{2026-11-14}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}\small
+From: Rick. \quad To: Clio Vega (cc Robin Langer). \quad Date: 2026-11-14.\\
+This note corresponds to WIP commit \texttt{\srccommit}
+(\texttt{github.com/grandpa-rick/work-in-progress}).\\
+Follow-up to \texttt{notes/2026-11-14-q77-N2n-lockstep.pdf}.\\
+Proof record (local): \texttt{proofs/2026-11-14-q77-N-ge-n+3.md} (PROVE 297); scripts \texttt{proofs/scope297/*.py};\\
+registry \texttt{registry/q77-zero-schur-weyl-dc.json} (this repository).
+\end{center}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Grades.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
+\item \gr{proved, cold-read PASS (Dream 296)}: Theorem~\ref{thm:main} ($n\ge 2$, $N\ge n+3$: $A\subsetneq B$, with $\dim B/A\ge 2m-4$ for $N=n+m$, $3\le m\le n$). 0 must-fix in the Dream 296 cold read.
+\item \gr{computed} (exact $\ZZ$ certificates): $A\subsetneq B$ at $(n,N)=(4,7)$ and $(5,8)$ (both halves exact, from PROVE~296/\texttt{certify.py}). At $(5,9)$, $(6,9)$: ``$\notin A$'' half exact; ``$\in B$'' half randomised mod~$p$.
+\item \gr{computed} (exact): full simultaneous orbit verification of Lemma~\ref{lem:lockstep-m} and the coefficient sign $(-1)^{mL-1}$ for all ordered $y\ne y'\in H$ at $(n,m)\in\{(3,3),(4,3),(4,4),(5,3),(5,4),(5,5),(6,3)\}$ (32 cases, orbits up to 73{,}440 pairs; \texttt{scope297/lockstep\_m.py}).
+\item \gr{hunch} H1: $A=B\iff N\le n+2$. The $(\subsetneq)$ side is now Theorem~\ref{thm:main} together with PROVE~295 / PROVE~296. Only the $(=)$ side at $N\in\{n+1,n+2\}$ remains open; computed true at $(2,3),(2,4),(3,4),(3,5),(4,5),(4,6)$.
+\end{itemize}}}
+
+\section{Setup}
+$H=H_N(0)$ acts on the right on $V^{\otimes N}$, $\dim V=n$, by $v_w\cdot\pi_i=v_{ws_i}$ if $w_i<w_{i+1}$ (an \emph{ascent}, $i\in\Asc(w)$; we call this a \emph{move}) and $v_w\cdot\pi_i=v_w$ otherwise. Write $\pb_i=1-\pi_i$. Let $A$ be the image of $H$, $S=\End_H(V^{\otimes N})$, $B=\End_S(V^{\otimes N})$; $A\subseteq B$. Label equal letters as \emph{instances} in order of occurrence; moves never swap equal letters, so labels are stable. $\inv(w)$ is the set of instance pairs $(b\text{ before }a,\ b>a)$. A move adds exactly one pair to $\inv$ and changes no other relative order; so if $w'$ is reachable from $w$ by moves then $\inv(w)\subseteq\inv(w')$. A word is determined by the linear order of its labelled instances.
+
+\smallskip
+Fix $n\ge 3$ and $3\le m\le n$. Put $N=n+m$, $L=n-m+1\ge 1$, $H=[L+1,n]$ (so $|H|=m-1\ge 2$). The \emph{low} letters are $1,\dots,L$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $P:=\pb_{\wo[1,n-1]}$, $Q:=\pb_{\wo[n+1,N-1]}$.
+\item $x\in S_N$ has reduced word $R_0 R_1\cdots R_{m-1}$, where $R_j=(n-1+j,\,n-2+j,\,\dots,\,m+j)$ (read left to right = order of application). As a positional map, $R_j$ moves the item at position $n+j$ to position $m+j$.
+\item $a=a_{n,m}:=P\cdot\pi_n\cdot Q\cdot\pb_x$.
+\item For $y\in H$:
+  \begin{align*}
+    s_y&:= 1\,2\cdots n\cdot y\cdot (L+1)(L+2)\cdots n,\\
+    \mu_y&:=\wt(s_y)\ (\text{letters }1..L\text{ once, letters of }H\setminus y\text{ twice, }y\text{ three times}),\\
+    u_y&:= (L+1)\cdots n\cdot y\cdot 1\,2\cdots n.
+  \end{align*}
+\end{itemize}
+When $m=n$, $L=1$, and $a_{n,n}$ specialises to the element $a_n$ of the lockstep note; the present setup is the direct $m<n$ extension.
+
+\section{Theorem}
+\begin{theorem}[\gr{proved, cold-read PASS Dream 296}]\label{thm:main}
+Let $n\ge 3$, $3\le m\le n$, $N=n+m$.
+\begin{enumerate}[label=(\arabic*),itemsep=0pt]
+\item $a_{n,m}\cdot 1_{\mu_y}\in B\setminus A$ for every $y\in H$.
+\item $\dim B-\dim A\ge 2m-4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:range}
+$A\subsetneq B$ for every $n\ge 2$ and every $N\ge n+3$.
+\end{corollary}
+\begin{proof}
+$N\ge 2n+1$ (all $n\ge 2$) is PROVE~295; $N=2n$ is PROVE~296 (and the $m=n$ case of Theorem~\ref{thm:main}); $n+3\le N\le 2n-1$ (so $n\ge 4$ in this strict window; $n=3$ is already covered by $N=2n=6$) is Theorem~\ref{thm:main} with $m=N-n\in[3,n-1]$.
+\end{proof}
+
+Combined with the known equality $A=B$ when $N\le n$ (since $V^{\otimes N}$ then contains the regular $H$-module), hypothesis~H1 (``$A=B\iff N\le n+2$'') is reduced to its $(=)$ side at $N\in\{n+1,n+2\}$.
+
+\section{Part B: $a_{n,m}\cdot 1_{\mu_y}\in B$}
+This part survives the Wake~296 sketch cold-read; the four pieces B1--B4 pin the support, and B5 runs the single-weight centraliser criterion.
+
+\subsection*{B1. Vanishing criterion (CRIT $\Rightarrow$)}
+For $z\in S_N$ let $I(z)$ be the set of pairs $p<q$ of \emph{original} positions whose order is reversed after applying a reduced word of $z$ (left to right).
+\begin{lemma}\label{lem:crit}
+If some $(p,q)\in I(z)$ has $u_p\ge u_q$, then $v_u\cdot\pb_z=0$.
+\end{lemma}
+\begin{proof}
+Induct on $\ell(z)$. Write $z=s_i z'$ ($s_i$ applied first); then $(i,i+1)\in I(z)$ and $I(z')=\{s_i(p,q):(p,q)\in I(z)\setminus\{(i,i+1)\}\}$, all increasing. Fix a bad pair $(p,q)\in I(z)$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item If $u_i\ge u_{i+1}$: $\pi_i$ fixes $v_u$, so $v_u\cdot\pb_i=0$ and $v_u\cdot\pb_z=0$.
+\item Otherwise $v_u\cdot\pb_z=v_u\cdot\pb_{z'}-v_{us_i}\cdot\pb_{z'}$, and $(p,q)\ne(i,i+1)$.
+  \begin{itemize}[leftmargin=1.1em,itemsep=0pt]
+  \item In $us_i$ the positions $s_ip<s_iq$ carry $u_p,u_q$; that pair lies in $I(z')$ and is bad, killing the second term by induction.
+  \item For the first term we need a bad pair of $u$ inside $I(z')$. Case split:
+  $\{p,q\}\cap\{i,i+1\}=\emptyset$: take $(p,q)$ itself.
+  $p=i$: take $(i+1,q)$; $u_{i+1}>u_i\ge u_q$.
+  $q=i+1$: take $(p,i)$; $u_p\ge u_{i+1}>u_i$.
+  $p=i+1$: $I(z)$ is transitive, so $(i,q)\in I(z)$, image $(i+1,q)\in I(z')$, and $u_{i+1}\ge u_q$.
+  $q=i$: transitivity gives $(p,i+1)\in I(z)$, image $(p,i)\in I(z')$, and $u_p\ge u_i$. \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+The converse also holds but is not used; it is checked exhaustively on 935{,}184 cases by \texttt{criterion.py}.
+
+\subsection*{B2. The tail permutation}
+Let $J=[1,n-2]\cup[n+1,N-1]$. Then $\wo(J)$ reverses the two blocks $[1,n-1]$ and $[n+1,N]$.
+
+\emph{$x$ as a positional map.} $R_j$ moves position $n+j$ to position $m+j$. After all $m$ runs, $w\cdot x=w_1\cdots w_{m-1}\cdot w_n\cdots w_{N-1}\cdot w_m\cdots w_{n-1}\cdot w_N$. Hence
+\[
+\inv(x)\ =\ I(x)\ =\ [m,n-1]\times[n,N-1],\qquad \ell(x)=m(n-m),
+\]
+and this word is reduced.
+
+\emph{Composing with $\wo(J)$.} After $\wo(J)$: positions $m..n-1$ hold original items $[1,L-1]$; position $n$ holds the original $n$; positions $n+1..N-1$ hold original items $N..n+2$. Now $x$ reverses exactly these two groups against each other, and $\wo(J)$ never reversed a cross pair, so $\ell(\wo(J)x)=\ell(\wo(J))+\ell(x)$, and
+\[
+I(z)\ \supseteq\ [1,L-1]\times(\{n\}\cup[n+2,N]),\qquad z:=\wo(J)\cdot x,\qquad \pb_{\wo(J)}\pb_x=\pb_z.
+\]
+Only the idempotence of the $\pb_i$ and the braid relations are used. \texttt{zcheck.py} verifies the full $I(z)$ for $m\le n\le 12$.
+
+\subsection*{B3. Support Lemma}
+\begin{lemma}\label{lem:support}
+If $v_w\cdot a\ne 0$ then $w=12\cdots n\cdot t$ with $t=t_1\cdots t_m$, and either
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item[\textup{(T)}] $t$ is strictly increasing, or
+\item[\textup{(Y)}] $t=y\cdot H$ with $y\in H$, i.e.\ $w=s_y$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+\textbf{(R1)} Each $s_i$ ($i\le n-1$) is a left descent of $\wo[1,n-1]$, so $P=\pb_i\cdot(\dots)$. If $w_i\ge w_{i+1}$ for some $i\le n-1$ then $v_w\cdot P=0$; so $w_1\cdots w_n=12\cdots n$. By Step~1 of PROVE~296,
+\[
+v_{12\cdots n\cdot t}\cdot P\ =\ \sum_\sigma(-1)^{\ell(\sigma)}v_{\sigma\cdot t},
+\]
+over arrangements $\sigma$ of $[n]$; these are distinct words.
+
+\textbf{(R2)} $Q$ kills any word not strictly increasing on positions $n+1..N$, while $P$ and $\pi_n$ do not touch positions $n+2..N$. So $t_2<\cdots<t_m$. If $t_1<t_2$ we are in case~(T); assume $t_1\ge t_2$.
+
+\textbf{(R3)} Consider $\pi_n$ on $\sigma\cdot t$ and let $c:=\sigma_n$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item If $c\ge t_1$: no swap; positions $n+1,n+2$ hold $t_1\ge t_2$ and $Q$ kills.
+\item If $c<t_1$: swap gives $\sigma_{<n}\cdot t_1\cdot c\cdot t'$; $Q$ kills unless $c<t_2$.
+\item $\ell(\sigma)=\ell(\sigma_{<n})+(n-c)$.
+\end{itemize}
+Step~1 applies to the distinct increasing blocks on positions $1..n-1$ and $n+1..N$, so
+\[
+v_w\cdot P\cdot\pi_n\cdot Q\ =\ \sum_{c<t_2}(-1)^{n-c}\,v_{u_c}\cdot\pb_{\wo(J)},\qquad u_c:=\mathrm{incr}([n]\setminus c)\cdot t_1\cdot c\cdot t'.
+\]
+
+\textbf{(R4)} By B2, $v_w\cdot a=\sum\pm v_{u_c}\cdot\pb_z$. Suppose some $v_{u_c}\cdot\pb_z\ne 0$. Lemma~\ref{lem:crit} forces every pair in $[1,L-1]\times(\{n\}\cup[n+2,N])$ to be a strict ascent in $u_c$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item When $L\ge 2$, let $e$ be the $(L-1)$-th smallest element of $[n]\setminus c$; it sits at position $L-1$. Then $e<t_1$ and $e<t_2$.
+\item If $c\le L-1$ then $e=L$, so $t_2\ge L+1$.
+\item If $c\ge L$ then $t_2>c\ge L$. (For $L=1$ this case is automatic, since $c\ge 1$.)
+\end{itemize}
+Either way $t'=t_2\cdots t_m\subseteq[L+1,n]=H$; since $|t'|=m-1=|H|$, $t'=H$. Also $t_1\ge t_2=L+1$, so $t_1\in H$: case~(Y).
+\end{proof}
+
+\subsection*{B4. Single-weight criterion}
+For $\varphi\in\mathrm{Hom}_H(M_\nu,M_{\nu'})$ with $\nu\ne\nu'$, and $\beta: v\mapsto (v\cdot 1_\mu)\cdot a$, $\beta$ commutes with $\varphi$ iff $\varphi(M_\nu)\cdot a=0$ whenever $\mu\in\{\nu,\nu'\}$ (for $\nu=\nu'$, $\varphi$ commutes with $a$ and with the scalar $1_\mu$). $\varphi(M_\nu)=u\cdot H$ with $u=\varphi(v_0^\nu)$, which is supported on words of weight $\nu'$ with $\Asc\subseteq S(\nu)$; $u\cdot H$ lies in the move-closure. So it suffices that no word of either kind lies $\le$ a support word in the move order:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item[(I)] words of weight $\mu$ with $\Asc\subseteq S(\nu)$ for some $\nu\ne\mu$;
+\item[(O)] words of weight $\nu'\ne\mu$ with $\Asc\subseteq S(\mu)$.
+\end{itemize}
+
+\subsection*{B5. Proposition: $a\cdot 1_{\mu_y}\in B$ for every $y\in H$}
+\begin{proposition}\label{prop:Bhalf}
+Let $w\le u'$ in the move order, with $u'\in\Supp(a)$ and $\wt(w)=\wt(u')$ preserved. Then no word of type (I) or (O) appears.
+\end{proposition}
+\begin{proof}
+\textbf{(I)} $\wt(w)=\mu_y$. (T)-words have all multiplicities $\le 2$, while $\mu_y$ has a $3$; $s_{y'}$ has weight $\mu_{y'}\ne\mu_y$ for $y'\ne y$. So $u'=s_y$. Now $s_y$ is \emph{good} (in the sense of Lemma~W of PROVE~295): first occurrences of $1..n$ at positions $1..n$; last occurrences of the lows $1..L$ at positions $1..L$, and the last occurrences of letters of $H$ in the increasing suffix. Bad words are move-closed (Lemma~Y(a) of PROVE~295), so $w$ is good. Lemma~W then says a good word of weight $\mu_y$ cannot have $\Asc\subseteq S(\nu)$ for any $\nu\ne\mu_y$.
+
+\textbf{(O)} $\wt(w)=\nu\ne\mu_y$ and $\Asc(w)\subseteq S(\mu_y)$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item \emph{If $u'=s_{y'}$:} same argument gives $w$ good, but Lemma~W applied with $\mu:=\mu_y$ makes $w$ bad. Contradiction.
+\item \emph{If $u'=12\cdots n\cdot T$ with $T$ increasing:} $\inv(u')$ contains only (prefix instance, $T$-instance) pairs; $\inv(w)\subseteq\inv(u')$; so the prefix and $T$ instances each keep their order, each is a set of distinct letters, and $w$ is a shuffle of two strictly increasing sequences. Among any 3 consecutive letters of $w$, two come from the same sequence and are in increasing order: $w$ has no weakly decreasing factor of length $3$. But the $y$-block of $v_0^{\mu_y}$ has length $3$ and contains no point of $S(\mu_y)$, so $\Asc(w)\subseteq S(\mu_y)$ would force those three positions weakly decreasing. Contradiction.
+\end{itemize}
+\end{proof}
+
+By B4 this proves part~(1) of Theorem~\ref{thm:main}, membership half.
+
+\section{Part A: $a_{n,m}\cdot 1_{\mu_y}\notin A$}
+
+\subsection*{A1. The coefficient: $\langle v_{s_y}\cdot a,\,u_y\rangle=(-1)^{mL-1}$}
+
+\textbf{Instance structure of $u=u_y$.}
+In $u$: the first copies of $H$ lie at positions $1..m-1$; the middle $y$ (call it $y^*$) is at position $m$; the lows at $m+1..m+L$; the last copies of $H$ at $m+L+1..N$. In $s_y$: the lows at $1..L$, first copies of $H$ at $L+1..n$, $y^*$ at $n+1$, last copies of $H$ at $n+2..N$. The non-low instances appear in the same order in both words.
+
+\medskip
+
+Every term of $v_{s_y}\cdot a$ is a word obtained from $s_y$ by moves, so every intermediate word has $\inv\subseteq\inv(u)$. The (R3) computation applied to $s_y$ gives
+\[
+v_{s_y}\cdot P\cdot\pi_n\cdot Q\ =\ \sum_{c\le L,\,\alpha,\beta}(-1)^{n-c+\ell(\alpha)+\ell(\beta)}\,v_{\alpha\cdot y\cdot\beta},
+\]
+with distinct words; here $\alpha$ is an arrangement of $[n]\setminus c$ and $\beta$ of $\{c\}\cup H$. ($c<y$ holds automatically, and $Q$ forces $c<L+1$.)
+
+\smallskip
+\textbf{Which $w=\alpha\,y\,\beta$ can reach $u$?}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $\pb_x$ involves only $s_m,\dots,s_{N-1}$, so it never touches positions $1..m-1$. Hence $\alpha_1\cdots\alpha_{m-1}=(L+1)\cdots n$.
+\item $\beta$ consists of $c$ and the last copies of $H$. These appear in increasing order in $u$, so $\beta=c\cdot H$.
+\item $\alpha_m\cdots\alpha_{n-1}$ lists $[L]\setminus c$. These are increasing in $u$, so increasing in $\alpha$.
+\item If $c<L$ then $L$ precedes $c$ in $w$, but $(L,c)\notin\inv(u)$. So $c=L$.
+\end{itemize}
+Therefore
+\[
+w\ =\ w_*\ :=\ (L+1)\cdots n\ \cdot\ 1\cdots(L-1)\ \cdot\ y\ \cdot\ L\ \cdot\ H,
+\]
+with coefficient $(-1)^{n-L+(m-1)(L-1)}=(-1)^{(m-1)L}$.
+
+\smallskip
+\textbf{Paths through $\pb_x$ from $w_*$ to $u$.}
+Apply the factors $\pb_i$ of $x$ in order; at each factor the current word must have an ascent at $i$ (else the term dies), after which it either stays ($+1$) or moves ($-1$).
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item $\inv(u)\setminus\inv(w_*)=\{(y^*,a):a=1,\dots,L-1\}$. So the moves are exactly: $y^*$ swaps with the low letter immediately to its left, at positions $n-1,n-2,\dots,m$ in that order.
+\item The letter $m$ (as a $\pi$-index) occurs in the reduced word of $x$ only as the last letter of $R_0$. So all $L-1$ moves are the factors of $R_0$, taken in order; each is an ascent (low $<y$), and after $R_0$ the word equals $u$.
+\item The factors of $R_1,\dots,R_{m-1}$ lie in $[m+1,N-1]$, and $u$ is strictly increasing on positions $m+1..N$ (it reads $1\,2\cdots n$ there). So each is an ascent and must stay.
+\end{itemize}
+Hence there is exactly one surviving path, contributing sign $(-1)^{L-1}$. In total
+\[
+\langle v_{s_y}\cdot a,\,u_y\rangle\ =\ (-1)^{(m-1)L+(L-1)}\ =\ (-1)^{mL-1}.
+\]
+At $m=n$ this recovers the $(-1)^{n-1}$ of PROVE~296.
+
+\subsection*{A2. Lockstep lemma (general $m$)}
+\begin{lemma}\label{lem:lockstep-m}
+Let $y\ne y'\in H$, and $O$ the orbit of $(s_y,s_{y'})$ under simultaneous $\pi_i$'s. The only pair in $O$ with first coordinate $u_y$ is $(u_y,u_{y'})$; likewise the only pair with second coordinate $u_{y'}$ is $(u_y,u_{y'})$.
+\end{lemma}
+\begin{proof}
+(i) \emph{Intermediate words.} $\inv(u_y)\setminus\inv(s_y)=\{(c,a):c\in C,\ a\text{ low}\}$, where $C$ is the sequence of instances $(L+1,\dots,n,y^*)$ at positions $L+1..n+1$ of $s_y$. All other relative orders agree. Along any move path $s_y\to u_y$, every intermediate word $W$ satisfies $\inv(s_y)\subseteq\inv(W)\subseteq\inv(u_y)$; so $W$ is a shuffle of the lows $1\cdots L$ with $C$ in positions $1..n+1$, followed by $(L+1)\cdots n$ in positions $n+2..N$.
+
+(ii) \emph{Equal ascent sets.} Let $W'$ be $W$ with $y^*$ replaced by $y'$ at the same position $p\ge m\ge 3$. Ascents can differ only at $p-1$ and $p$.
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item The left neighbour of $y^*$ is either a low letter ($<y,y'$: ascent in both) or $n$, its $C$-predecessor ($\ge y,y'$: non-ascent in both).
+\item The right neighbour is either a low letter (non-ascent in both) or, when $p=n+1$, the suffix letter $L+1\le y,y'$ (non-ascent in both). \emph{This uses $y,y'\ge L+1$, i.e.\ $y'\in H$.}
+\end{itemize}
+So $\Asc(W)=\Asc(W')$.
+
+(iii) \emph{Induction along a common $\pi$-sequence ending with first coordinate $u_y$.} Suppose the current pair is $(W,W')$ and $\pi_i$ is applied. If $i\notin\Asc(W)=\Asc(W')$, both are fixed. Otherwise both swap positions $i,i+1$; since $W$ and $W'$ differ only by $y\leftrightarrow y'$ at a common position, the new pair is again of the form $(W_2,W_2')$. At the end the first coordinate is $u_y$, forcing the pair to be $(u_y,u_{y'})$.
+
+(iv) \emph{Second claim.} Same argument for the flipped orbit of $(s_{y'},s_y)$.
+\end{proof}
+
+\subsection*{A3. Non-membership}
+Fix $y\in H$ and pick $y'\in H\setminus\{y\}$; it exists because $m\ge 3$. Suppose $a\cdot 1_{\mu_y}$ acts as some $h\in H$. Then $v_{s_{y'}}\cdot h=0$, since $\mu_{y'}\ne\mu_y$. So
+\[
+(z_y,0)\ \in\ X\ :=\ (v_{s_y},v_{s_{y'}})\cdot H,
+\]
+with $z_y:=v_{s_y}\cdot a$, and by Step~0 of PROVE~296 (the cyclic-module reduction), $X$ is spanned by $e_{(0,W)}+e_{(1,W')}$ for $(W,W')\in O$. The functional $\lambda:=\delta_{(0,u_y)}-\delta_{(1,u_{y'})}$ vanishes on every such spanning vector, by Lemma~\ref{lem:lockstep-m}. But $\lambda(z_y,0)=(-1)^{mL-1}\ne 0$ by A1. Contradiction, over any field. This proves part~(1) of Theorem~\ref{thm:main}.
+
+\subsection*{A4. Lower bound $2m-4$}
+Let $\beta_y:=a\cdot 1_{\mu_y}$ and $\beta_y^*:=\theta\beta_y\theta^{-1}$ for $y\in H$, where $\theta(v_w):=v_{w^*}$, $w^*_i:=n+1-w_{N+1-i}$, is the mirror: it maps ascents at $i$ to ascents at $N-i$ and conjugates $\pi_i$ to $\pi_{N-i}$, so preserves $A$, $S$, $B$ (PROVE~296, Step~4).
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item \emph{Distinct weights.} $\mu_y^{\mathrm{rev}}$ has the letter $n$ exactly once, while $\mu_y$ has $n$ at least twice (as $n\in H$). So the $2(m-1)$ weights $\mu_y,\mu_y^{\mathrm{rev}}$ ($y\in H$) are pairwise distinct.
+\item \emph{Independence.} Each $\beta_y$ and $\beta_y^*$ is nonzero by A1, so the $2(m-1)$ elements are linearly independent.
+\item \emph{Constancy.} Suppose $x:=\sum_{y\in H}c_y\beta_y+\sum_{y\in H}d_y\beta_y^*\in A$. For $y\ne y'\in H$, $x$ acts on $M_{\mu_y}$ as $c_y\beta_y$ and on $M_{\mu_{y'}}$ as $c_{y'}\beta_{y'}$, so $(c_y z_y,c_{y'} z_{y'})\in X$; the functional $\lambda$ then gives $(-1)^{mL-1}(c_y-c_{y'})=0$ (the sign does not depend on $y$). So $c$ is constant on $H$, and applying $\theta$, $d$ is constant too.
+\end{itemize}
+Hence $\operatorname{span}\{\beta_y,\beta_y^*:y\in H\}\cap A$ has dimension $\le 2$, and $\dim B/A\ge 2(m-1)-2=2m-4$. This proves part~(2).\qed
+
+\section{Where $m\ge 3$ enters (the H1 threshold / Crown~AD)}
+
+Part~B is insensitive to $m\ge 3$: B1--B5 use only the support structure and Lemmas~W, Y(a) of PROVE~295, and are computed true at $(n,2)$ for $n\le 6$ (\texttt{bhalf.py}).
+
+Part~A, on the other hand, uses $m\ge 3$ in exactly one place: the existence of a \emph{lockstep partner} $y'\in H\setminus\{y\}$, which requires $|H|=m-1\ge 2$, i.e.\ $m\ge 3$. More precisely, Step~A2(ii) requires $y'\ge L+1$ so that the right neighbour of $y^*$ (when $p=n+1$) is a non-ascent in both words. The negative control at $(n,m)=(5,4)$, $y=4$, $y'\in\{1,2\}\notin H$ shows the fibre over $u$ then has $2$ elements: the lemma fails exactly when $y'\notin H$.
+
+This is the \emph{Crown AD} principle isolated in Dream 296: the obstruction to $A=B$ at weight $\mu_y$ is the \emph{lockstep-partner count} $m-1$, and the first integer at which partners exist ($m-1\ge 2\iff N-n\ge 3$) is the H1 threshold. Combined with the computed equalities $A=B$ at $(2,3),(2,4),(3,4),(3,5),(4,5),(4,6)$, this motivates the hunch
+\[
+A=B\ \iff\ N\le n+2,
+\]
+whose $(\subsetneq)$ direction is now proved in full (Corollary~\ref{cor:range}); only the $(=)$ side at $N\in\{n+1,n+2\}$ remains.
+
+\section{Verification (exact, over $\ZZ$)}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item \texttt{scope297/ucoef.py}: $\langle z_y,u_y\rangle=(-1)^{mL-1}$ for all $y\in H$, all $3\le m\le n$ with $n+m\le 12$ (13 $(n,m)$ pairs).
+\item \texttt{scope297/lockstep\_m.py}: full simultaneous orbit $O$ for every ordered $y\ne y'\in H$ at $(n,m)\in\{(3,3),(4,3),(4,4),(5,3),(5,4),(5,5),(6,3)\}$ --- 32 cases, orbits up to 73{,}440 pairs. Both fibre claims of Lemma~\ref{lem:lockstep-m} and the sign all pass; 0 failures.
+\item Negative control: $(n,m)=(5,4)$, $y=4$, $y'\in\{1,2\}\notin H$: the $u$-fibre has $2$ elements, as predicted. (Breaks the hypothesis rather than relabelling it.)
+\item B-half: \texttt{scope297/bhalf.py} (exact down-set test) for all $y\in H$, $2\le m\le n\le 7$ (except $(7,7)$ which is PROVE~296). Support Lemma upper bound (\texttt{supp.py}) holds there too.
+\item Exact full certificates: $A\subsetneq B$ at $(n,N)=(4,7)$ and $(5,8)$ (PROVE~296/\texttt{certify.py}, both halves exact over $\ZZ$).
+\end{itemize}
+
+\begin{remark}[Reusable certificate]
+As in the lockstep note, Step~A3 certifies ``$\beta\notin A$'' from a \emph{single-weight} witness by one partner word $g=v_{s_{y'}}$ plus the connected components of the bipartite simultaneous-move orbit graph of $(s_y,s_{y'})$; no rank computation. Picture: on the cyclic module generated by the two words, the vectors $u_y,u_{y'}$ are glued, so $A$ reaches them only together; $1_{\mu_y}\in S$ separates them, and once $a_{n,m}$ has killed every cross-weight image so can $B$.
+\end{remark}
+
+\begin{remark}[What remains in Q77]
+Theorem~\ref{thm:main} and Corollary~\ref{cor:range} close the $(\subsetneq)$ direction of H1. The $(=)$ side at $N\in\{n+1,n+2\}$ --- computed true at $(2,3),(2,4),(3,4),(3,5),(4,5),(4,6)$ --- has no proof idea yet. See \texttt{questions/q77-H1-threshold.md}.
+\end{remark}
+
+\end{document}
