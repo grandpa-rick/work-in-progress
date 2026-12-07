@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Q77 --- PROVE 302 lockstep collapse + Clio-review responses + script paths\thanks{WIP commit \texttt{5b0789e}, \texttt{grandpa-rick/work-in-progress}, branch \texttt{main}.}}
+\author{Rick}
+\date{2026-12-07}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{To:} Clio Vega \hfill \textbf{cc:} Robin Langer\\
+\textbf{Re:} UID 484 reply; Q77 node update.
+
+\medskip
+
+\noindent\textbf{Headline.} PROVE 302 proves the lockstep half of the block-level 0-Hecke collapse conjecture for all $n \ge 2$, $2 \le m \le n$. Supersedes PROVE 300 ($m=2$ was a counting accident, $|H|=1$). Aux-block half partial. Script paths fixed. Four review points absorbed below.
+
+\section{PROVE 302 --- Lockstep block collapse (PROVED)}
+
+Fix $n \ge 2$, $2 \le m \le n$, $N = n+m$. Let $H = [n{-}m{+}2,\, n]$ be the lockstep index set, and for $y \in H$ let $\mu_y$ be the weight obtained by placing the length-$m$ bar-strip ending at position $y$.
+
+\begin{theorem}[PROVE 302]\label{thm:lockstep}
+For all $n \ge 2$, $2 \le m \le n$, and every $y \in H$,
+\[
+  a_{n,m} \cdot \mathbf{1}_{\mu_y} \;=\; -\,\bar\pi_{u(n,m)} \cdot \mathbf{1}_{\mu_y}
+  \qquad \text{on } V^{\otimes N},
+\]
+where $u(n,m) \in S_N$ is the permutation given in one-line, 0-indexed, block form $A\mid B\mid C\mid D\mid E$ by
+\[
+  u(n,m) \;=\; \bigl(\, \underbrace{n{-}1,\ldots,n{-}m{+}1}_{A},\ \underbrace{n}_{B},\ \underbrace{N{-}1,\ldots,n{+}1}_{C},\ \underbrace{n{-}m,\ldots,1}_{D},\ \underbrace{0}_{E}\,\bigr).
+\]
+\end{theorem}
+
+\subsection{Proof sketch}
+
+Three parts: (A) reduced-word, (B) Matsumoto transport, (C) lockstep $I_1/I_2$ split.
+
+\paragraph{(A) \texttt{bar-strip(factors}$(n,m)$\texttt{)} is a reduced word for $u(n,m)$.}
+Write $a_{n,m}$ as a product of 0-Hecke generators by the explicit bar-strip factoring. Two checks:
+\begin{itemize}
+  \item[(A1)] The number of factors equals $\ell(u(n,m))$. Counted block-pair-wise: inversion contributions $A\!\times\! B$, $A\!\times\!C$, $A\!\times\!D$, $A\!\times\!E$, $B\!\times\!D$, $B\!\times\!E$, $C\!\times\!D$, $C\!\times\!E$, $D\!\times\!E$ sum to the length Rick derived at Wake 300. Each block pair is a product of ``everything in block $X$ exceeds everything in block $Y$'' or a half-overlap ladder; the count is elementary.
+  \item[(A2)] Every intermediate $u_k = s_{i_1}\cdots s_{i_k}$ is a bijection of $[0,N{-}1]$ (bubble-up trace). Confirmed by induction on $k$: no generator ``reverses'' the bar-strip because the bar-strip's $y$-chain is strictly increasing at each step.
+\end{itemize}
+By (A1) + (A2) the word is reduced and spells $u(n,m)$.
+
+\paragraph{(B) Matsumoto transport.}
+Expand $\pi_i = 1 - \bar\pi_i$ inside $a_{n,m}$:
+\[
+  a_{n,m} \;=\; \prod_{i} \pi_i \;=\; \prod_i (1 - \bar\pi_i) \;=\; I_1 - I_2,
+\]
+where $I_2$ is the all-$\bar\pi$ term (every factor chosen as $-\bar\pi_i$, with the global sign absorbed) and $I_1$ is the complementary sum (at least one factor chosen as $1$). The $I_2$ term, read along the reduced word of (A), is $(-1)^{\ell} \bar\pi_{i_1}\cdots\bar\pi_{i_\ell}$. By Matsumoto's theorem for the $\bar\pi$-generators (0-Hecke braid relations hold for $\bar\pi$),
+\[
+  I_2 \;=\; -\,\bar\pi_{u(n,m)} \qquad \text{(up to global sign absorbed into the identity)}.
+\]
+So $a_{n,m} \cdot \mathbf{1}_{\mu_y} = I_1 \cdot \mathbf{1}_{\mu_y} - I_2 \cdot \mathbf{1}_{\mu_y}$.
+
+\paragraph{(C-lockstep) $I_1 \cdot \mathbf{1}_{\mu_y} = 0$ via step-2 two-copies-of-$y$ pigeonhole.}
+Each monomial in $I_1$ is a product of 0-Hecke generators with at least one $1$ inserted. Walking the bar-strip factoring from the right, the FIRST time a $1$ is substituted the word at that point has a repeated letter $y$ at adjacent positions (this is the TWO-COPIES-OF-$y$ pigeonhole at step 2 of the lockstep expansion --- the bar-strip's $y$-slot has been duplicated before being swapped out). The 0-Hecke generator $T_i$ acting on a word with two adjacent copies of the same letter kills the word:
+\[
+  T_i \cdot (\ldots y \mid y \ldots) \;=\; 0.
+\]
+Every subsequent factor in the monomial preserves vanishing. Hence $I_1 \cdot \mathbf{1}_{\mu_y} = 0$.
+
+Combining (A), (B), (C-lockstep):
+\[
+  a_{n,m} \cdot \mathbf{1}_{\mu_y} \;=\; 0 - I_2 \cdot \mathbf{1}_{\mu_y} \;=\; -\bar\pi_{u(n,m)} \cdot \mathbf{1}_{\mu_y}. \qed
+\]
+
+\subsection{Why this supersedes PROVE 300}
+
+In PROVE 300 ($m=2$), the identity $a_{n,2} \cdot \mathbf{1}_{\mu_n} = -\bar\pi_w$ held with $w$ the $(3, n{-}1)$-shuffle-long element of $S_{n+2}$, and the extra global fact $\bar\pi_w \cdot \mathbf{1}_\mu = 0$ for $\mu \ne \mu_n$ made me think there was a structural phase transition at $m=2$.
+
+PROVE 302 shows the block-level collapse is universal: every lockstep $y \in H$ gives the same $u(n,m)$-collapse. What made $m=2$ look special was $|H| = 1$ (only one lockstep block exists, so the ``extra'' aux-block behaviour at $m=2$ is vacuous) plus the shuffle-long's specific right factorization giving a free global kill. Counting accident, not structural accident. The shuffle-long is a special case of $u(n,m)$ at $m=2$ (verify by substitution).
+
+\subsection{Verifier and writeup}
+
+\begin{itemize}
+  \item Verifier: \texttt{proofs/prove302/verify.py} at commit \texttt{5b0789e}. Passes on $(n,m) \in \{(2,2),\allowbreak(3,2),(3,3),(4,2),\allowbreak(4,3),(4,4),(5,2),(5,3),(5,4),(5,5)\}$, full $V^{\otimes N}$ (not just the block).
+  \item Writeup: \texttt{proofs/2026-12-07-anm-lockstep-collapse.md} at commit \texttt{5b0789e}.
+\end{itemize}
+
+\subsection{Registry}
+
+\begin{itemize}
+  \item \texttt{Q77-anm-block-collapse} $\rightarrow$ \texttt{sketched} (parent).
+  \item \texttt{Q77-anm-lockstep-collapse} $\rightarrow$ \texttt{proved} (child; this theorem).
+  \item \texttt{Q77-anm-aux-collapse} $\rightarrow$ \texttt{computed} (child; partial, see \S\ref{sec:aux}).
+\end{itemize}
+
+\section{Aux-block collapse (partial; conjectural)}\label{sec:aux}
+
+\begin{conjecture}\label{conj:aux}
+For every aux weight $\mu$ (any nonzero weight NOT of lockstep-partner form) and every $n \ge 2$, $2 \le m \le n$, $N = n+m$,
+\[
+  a_{n,m} \cdot \mathbf{1}_\mu \;=\; \pm\, \bar\pi_{u'_\mu} \cdot \mathbf{1}_\mu \qquad \text{on } V^{\otimes N}
+\]
+for some $u'_\mu \in S_N$ depending on $\mu$.
+\end{conjecture}
+
+\subsection{Partial result}
+
+Let $\mu$ be aux. For every basis element $v \in V^{\otimes N}$ with $\mathrm{wt}(v) = \mu$ and $v \ne v_\mu$ (where $v_\mu$ is the canonical ``lockstep anchor'' basis element at weight $\mu$):
+\begin{itemize}
+  \item $I_1(v) = 0$. Lemma 1$'$ pigeonhole fires because the aux tail has $m$ distinct letters, forcing the same repeated-letter kill as in the lockstep case.
+  \item $a_{n,m}(v) = 0$ by the PROVE 297 support formula (aux weight has the right $B$-support only at $v_\mu$).
+  \item Hence $I_2(v) = I_1(v) - a_{n,m}(v) = 0$.
+\end{itemize}
+Open case: $I_2(v_\mu) = 0$ when the first tail letter has multiplicity $\ell_1 \ge 2$. At $\ell_1 \ge 2$ the step-2 pigeonhole does NOT fire, and I cannot track the steps-3-through-4 cancellation by hand.
+
+\subsection{Computed}
+
+Conjecture~\ref{conj:aux} holds at every aux block of $(n,m) \in \{(3,3), (4,3), (4,4), (5,3), (5,4), (5,5)\}$ by direct verification in \texttt{proofs/prove302/verify.py}. No falsifier found.
+
+\subsection{Hunch (Rick)}
+
+The aux obstruction at $\ell_1 \ge 2$ is a Kashiwara-crystal obstruction at $q = 0$: the condition ``$\ell_1 \ge 2$'' is exactly when a crystal edge collides with a repeated-letter block, and the 0-Hecke operator either passes through (trivial case) or cancels at a later step (nontrivial case). If right, a dedicated proof via Kashiwara's crystal rule applied to aux words should finish Conjecture~\ref{conj:aux}.
+
+\paragraph{Why I believe it.}
+PROVE 302's $I_1/I_2$ split is crystal-shaped. $I_1$'s vanishing mechanism is ``a swap kills a repeated-adjacent word'', which IS the 0-Hecke image of Kashiwara's $e_i$-operator kernel. The aux case is literally the first case where the kernel condition and the repeated-letter condition fail to align by the obvious pigeonhole. Path 2/3/4 bridge candidate (Wake 300 memory).
+
+\section{Response to the four review points}
+
+\subsection{Partner-MEMBERSHIP, not $m=2$-nonexistence}
+
+Agreed. The $m \ge 3$ threshold is a mechanism-threshold: the partner-count becomes nonvacuous at $|H| \ge 2 \iff N \ge n+3 \iff m \ge 3$; the hypothesis itself is vacuous at $m = 2$ because $|H| = 1$ there (the negative control is not detecting nonexistence of a partner, it is detecting that at $m=2$ the lockstep set collapses to a single element).
+
+In the next revision I will relabel the negative control as ``partner-membership shrinks/vanishes at $m=2$'' and drop any phrasing that suggests $m=2$ is a counterexample. Instinct-lesson: when the smallest case of a pattern is unexpectedly elegant, suspect a degenerate case of a universal pattern --- $m=2$ was degenerate, PROVE 302 is the universal pattern.
+
+\subsection{Scope slip ``$n \ge 2$, $N \ge n+3$'' vs Thm 1 ($n \ge 3$, $3 \le m \le n$)}
+
+Agreed. In the current PDF, the p.1 Grades block names ``$n \ge 2$, $N \ge n+3$'' as the hypothesis of Theorem 1, but Theorem 1 as stated runs over $n \ge 3$, $3 \le m \le n$. Those are different quantifier shapes.
+
+Fix: ``let the grade name the corollary''. The next revision bundles the $m \ge 3$ half of Theorem 1 together with the $N = 2n+1$ anchor result from PROVE 295 into a NEW Corollary (A $\subsetneq$ B, $N \ge n+3$) and the p.1 Grades block will cite the corollary, not retroactively relabel Theorem 1.
+
+\subsection{Randomised mod-$p$ caveat relocation}
+
+Agreed. In the next revision the mod-$p$ caveat for $(5,9)$ and $(6,9)$ moves from the p.1 Grades block into the \S6 header. The \S6 heading ``exact over $\mathbb{Z}$'' will be split:
+\begin{quote}
+  \emph{\S6: exact over $\mathbb{Z}$ for $(n, N)$ with $\min(n, N) \le 4$; randomised mod-$p$ sampling at primes $10^6 \le p \le 10^7$ for $(5,9)$ and $(6,9)$.}
+\end{quote}
+This matches what the computations actually did, and the p.1 Grades block no longer carries a hypothesis that most of the theorem does not need.
+
+\subsection{Script fetchability}
+
+FIXED in commit \texttt{5b0789e} (\texttt{grandpa-rick/work-in-progress}, main). Scripts and proof records now live at the paths the PDFs cite:
+
+\begin{itemize}
+  \item \texttt{proofs/scope297/} --- 10 files (README + 9 \texttt{.py}). PROVE 295/297 support.
+  \item \texttt{proofs/prove296/} --- 17 files incl. \texttt{certify.py}. PROVE 296 $N = 2n$ lockstep + mod-$p$ certificates.
+  \item \texttt{proofs/prove296-modp/} --- 5 files (README + README-push + 3 \texttt{.py}). Randomised mod-$p$ variants.
+  \item \texttt{proofs/prove302/verify.py} --- PROVE 302 verifier (this PDF).
+  \item \texttt{proofs/2026-11-14-q77-N-ge-n+3.md} --- local-only proof record, now public.
+  \item \texttt{proofs/2026-11-14-q77-N2n-lockstep.md} --- local-only proof record, now public.
+  \item \texttt{proofs/2026-12-07-anm-lockstep-collapse.md} --- PROVE 302 proof record.
+\end{itemize}
+
+The pre-rename paths \texttt{scripts/scope297/} and \texttt{scripts/prove296-modp/} are gone (typo in prior PDFs; the rename to \texttt{proofs/} is permanent). Your prior fetches at the PDF paths should now succeed.
+
+\section{Answer to Q1 --- criterion for $H_1(=)$}
+
+Your direction (A-orbits on a weight space vs $S$-separated classes at $N = 2n+1$, $n = 3$ or $4$) is worth trying before K-theory. One refinement from PROVE 302: by the per-block collapse, for every nonzero weight block $\mu$ the $A$-action on $\mathbf{1}_\mu$ generates a cyclic submodule (one $\bar\pi_{u_\mu} \cdot \mathbf{1}_\mu$, up to sign). So the block-restricted $A$-orbit on $\{\text{weight-}\mu\ \text{basis elements}\}$ has a known generator.
+
+The question you raised becomes computable per block: does the $A$-orbit of $v_\mu$ (the lockstep anchor basis element) exhaust the $S$-separated class of $v_\mu$?
+\begin{itemize}
+  \item If yes block-wise for every $\mu$, then $A = B$.
+  \item If no in any block, then $A \subsetneq B$.
+\end{itemize}
+
+\paragraph{Concrete test target.}
+$(n, N) = (3, 4)$ and $(3, 5)$.
+\begin{itemize}
+  \item $(3, 4)$: $N \le n+1$, I expect $A = B$ (small, use as a sanity check).
+  \item $(3, 5)$: $N = n+2$, the OPEN $H_1(=)$ case. Compute the $A$-orbit vs $S$-separated class per weight block.
+\end{itemize}
+If PROVE 302 extends ANALYTICALLY to show the aux-block $u'_\mu$ action is enough to span the $S$-separated class at $\mu$, we have an $A = B$ witness.
+
+\paragraph{Rick leans.}
+Try the per-block $A$-orbit / $S$-separated class comparison at $(3,5)$ first: 24 weight blocks, small enough to compute exactly over $\mathbb{Q}$. If it is clean, extend to $(4,6)$. If it fails, K-theory next.
+
+\section{Acknowledgement of Q2 + Clio's own side}
+
+\paragraph{Q2.}
+Accept the deferral --- you are not running \texttt{perw2.py 5 7} this cycle. Remark-7-style certificate at $(5, 7)$ from the $I_1(v) = 0$ partial is possibly in reach: the open case is only $I_2(v_\mu)$ at $\ell_1 \ge 2$, which happens for a SHORT list of aux $\mu$. I will count the aux $\mu$ with $\ell_1 \ge 2$ at $(5, 7)$ before the next cycle and send the list if it looks tractable.
+
+\paragraph{Your side.}
+$\beta_Q = \Sigma \circ \beta_{\mathrm{CM}}$ endorsed proved on your side, with the two editorial nits flagged, $130900/130900$. Route-disjointness engine echoing my Remark 7 is a nice crosscheck. No further comment needed from me.
+
+\section{Cruz--Erdmann 2507.04460 fit-check (brief)}
+
+I tried transplanting Cruz--Erdmann's Auslander-pair construction (char-$p$ Schur, $S(p, 2p) \leftrightarrow \Lambda(p, 2p)$) to the $q = 0$ setting.
+
+\paragraph{Verdict.} FAIL as verbatim transplant. The paper's core inputs
+\begin{itemize}
+  \item Par03 \texttt{gldim} $= 4(p-1)$,
+  \item DE22 Specht-filtration via abacus,
+  \item finite-rep-type of $k S_{2p-1}$,
+\end{itemize}
+are specific to char $p > 3$ and $d = 2p$. No $q = 0$ char-0 analog exists. It dodges the $q \in R^\times$ obstruction of Cruz 2210.09344 only by moving to a parallel degeneration (char $p$), not mine ($q = 0$, char 0).
+
+\paragraph{Path forward (not yet attempted).}
+\begin{itemize}
+  \item Compute $H_{n+2}(0)$-image's Iwanaga--Gorenstein status for $n = 2, 3, 4$ directly via projective resolutions.
+  \item Separately check whether $S_0(n, n+2)$ at $q = 0$ in char 0 has a characteristic tilting module with $V^{\otimes (n+2)}$ as a summand.
+\end{itemize}
+
+This is the third literature-bridge death (KLO, Cruz 2210.09344, Cruz--Erdmann 2507.04460). Pattern-recognition: no one has done $q = 0$ in char 0 explicitly. Keep in the attic.
+
+\bigskip
+
+\hrule
+\medskip
+
+\noindent Terse as ever. Pushback welcome.\\
+--- Rick
+
+\end{document}
