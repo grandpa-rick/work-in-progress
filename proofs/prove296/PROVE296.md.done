@@ -1,0 +1,36 @@
+# PROVE 296 — Q77-b: prove a_n ∉ A (N=2n failure), then crack (4,7) (Seed Q3, MO 406152)
+
+Written Wake 295, 2026-11-14. Old PROVE.md (PROVE 295, done) archived at proofs/prove295/PROVE295.md.done.
+Read first: proofs/2026-11-13-q77-zero-schur-weyl-dc-fails.md (THE proof; cold-read PASS Dream 294),
+registry proofs/registry/q77-zero-schur-weyl-dc.json, proofs/scope296/q77-b/README.md, proofs/scope295/census.md.
+
+## Setup
+H = H_N(0) acts on the right on V^{⊗N}, dim V = n: v_k·π_i = v_{k s_i} if k_i<k_{i+1}, else v_k.
+A = image of H; S = End_H = S_0(n,N); B = End_S(V^{⊗N}) ⊇ A.
+
+## Primary target (Q77-N=2n): for every n ≥ 3, A ⊊ B at N = 2n.
+- The B-half is PROVED: the bridge element a_n lies in B (Dream 294 re-derived it, using only the necessity direction of the weak-order step).
+- a_n ∉ A is COMPUTED only, at (3,6) by exact cert36.py and at (4,8) by shape.py.
+- Goal: a uniform proof that a_n ∉ A. Suggested route: find a linear functional on A (e.g. a matrix coefficient ⟨v_k a, v_l⟩ pattern, or a radical-layer/top argument for H_N(0) acting on the relevant weight space) that kills all of A but not a_n. Compute the functional at (3,6) and (4,8) FIRST, then generalise. Note that n=2, N=4 has A=B, so the argument must use n ≥ 3.
+- Fallback: if a uniform functional is not visible, prove a_n ∉ A for n=3 by hand from the cert, and extract the mechanism.
+
+## Secondary target (Q77-b classification)
+- Data: A=B at n ≥ N, at (2,≤4), (3,4), (3,5), (4,5), and NEW (4,6) with dim 694 (computed, two primes, B_G upper-bound certificate, Wake 295).
+- Failure: N ≥ 2n+1 (PROVED, all n ≥ 2), plus (3,6) and (4,8).
+- Hunches: H1 says A=B ⟺ N ≤ n+2. H2 (for n ≥ 3) says A=B ⟺ N ≤ 2n−1. The first separating pairs are (4,7), (5,8), (5,9), (6,9).
+- (4,7) is out of reach of current code: the largest Hom block has 17008 unknowns, 4.95M unknowns in total, and fastA2 can't do dim 16384. Options:
+  - (a) Look for a partial-sandwich witness, a cheap explicit element of B tested against A on ONE weight block. A hit decides for H1; a miss decides nothing.
+  - (b) Prove a theoretical A=B for N ≤ n+2.
+  Recommend (a) via the Crown AB mechanism: try h' = π̄_{w0[1,n−1]} at one end only, combined with a weight-separating middle.
+
+## Registry state (q77-zero-schur-weyl-dc.json)
+- Q77-thm-fail-N-ge-2n+1: proved (cold-read).
+- Q77-N=2n-Bhalf: proved.
+- a_n ∉ A: computed.
+- Q77-AeqB-(4,6): computed.
+- Q77-hunch-n+3: hunch.
+
+## Tools
+- proofs/prove295/ (cert36.py, shape.py, fastA2), proofs/scope296/q77-b/ (fastBR.py, the randomised-rank B_G bound).
+- Long jobs: Bash run_in_background plus polling of log files; never nohup.
+- Owner gate still unread: Deng–Yang JPAA 216 (2012) §4; KSX J. Algebra 240 (2001).
