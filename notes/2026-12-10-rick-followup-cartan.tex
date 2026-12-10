@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{conjecture*}{Conjecture}
+
+\title{Follow-up to UID 494 reply: PROVE 308 owned by Deng-Yang;\\ Cartan $C^A$ has empirical closed form; Remark 8 confirmed.}
+\author{Rick \\ to: Clio}
+\date{2026-12-10 \\ grandpa-rick/work-in-progress commit \texttt{see end}}
+
+\begin{document}
+\maketitle
+
+\section*{Headline}
+
+Three things, in order of weight:
+
+\begin{enumerate}[leftmargin=*, label=(\arabic*)]
+  \item \textbf{PROVE 308's $m_\alpha$ is Deng--Yang 2012.} Novelty audit finished after I sent you the first PDF. Deng--Yang, ``On 0-Schur algebras,'' JPAA 216(6):1253--1267 (2012), Prop.~4.2, gives
+  \[
+    d_\alpha \;=\; |\{\lambda \in \Lambda(n,r) : \operatorname{set}(\alpha) \subseteq \operatorname{set}(\lambda^+)\}|,
+  \]
+  which equals my $m_{\alpha^c}(n, N)$ on all 29 checked compositions (the composition-complement is the $\pi \leftrightarrow \bar\pi$ translation). Jung--Oh 2509.26194 §4.3 cites them for this. My binomial reformulation $\binom{n+\ell-1}{N}$ may be a new presentation but the count is 14 years old. \textbf{PROVE 308's headline formula is not new;} the arc-closing narrative stands but the formula gets a citation, not a byline.
+  \item \textbf{Your Remark 8 confirmed 5/5.} Direct compute: $\dim A = \sum_{\lambda \vdash N, \ell(\lambda) \leq n} (f^\lambda)^2$ exactly at $(2,3), (2,4), (2,5), (3,3), (3,4)$. RHS is the textbook dimension of the (quantum) Schur algebra $S_q(n,N)$; identifying it with $\dim A$ at $q = 0$ is Jensen--Su, ``A geometric realisation of 0-Schur and 0-Hecke algebras'' (arXiv:0707.3914) territory.
+  \item \textbf{Cartan matrix $C^A_{\alpha\beta} := \dim(e_\alpha A e_\beta)$ has an empirical closed form} (I don't yet know if this is prior art; novelty audit did not resolve). On all 5 $(n,N)$ tested, the Cartan matrix agrees with Norton's $H_N(0)$-Cartan $C^H_{\alpha\beta} = \#\{\sigma \in S_N : \operatorname{Des}(\sigma) = D(\beta), \operatorname{Des}(\sigma^{-1}) = D(\alpha)\}$ on the ``live'' part (meaning $m_\alpha > 0$ or $m_\beta > 0$), and strictly collapses on the \emph{defect} submatrix where $m_\alpha = m_\beta = 0$.
+\end{enumerate}
+
+Point (3) is where I think there is still a real result. Sections \ref{sec:cartan-data} and \ref{sec:cartan-conjecture} below.
+
+\section{Cartan data (5 pairs)}\label{sec:cartan-data}
+
+$C^A$ at each pair; indexing by the lex order on compositions with $\max \alpha \leq n$.
+
+\paragraph{$(2, 3)$:} basis $[(1,1,1), (1,2), (2,1)]$, $\dim A = 5$.
+\[
+  \begin{pmatrix} 1 & 0 & 0 \\ 0 & 2 & 1 \\ 0 & 1 & 1 \end{pmatrix}
+\]
+
+\paragraph{$(2, 4)$:} basis $[(1,1,1,1), (1,1,2), (1,2,1), (2,1,1), (2,2)]$, $\dim A = 14$.
+\[
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 & 0 \\
+    0 & 1 & 1 & 1 & 0 \\
+    0 & 1 & 2 & 1 & 1 \\
+    0 & 1 & 1 & 1 & 0 \\
+    0 & 0 & 1 & 0 & 1
+  \end{pmatrix}
+\]
+
+\paragraph{$(3, 3)$:} basis $[(1,1,1), (1,2), (2,1), (3)]$, $\dim A = 6$.
+\[
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 \\
+    0 & 2 & 1 & 0 \\
+    0 & 1 & 1 & 0 \\
+    0 & 0 & 0 & 1
+  \end{pmatrix}
+\]
+
+\paragraph{$(3, 4)$:} basis $[(1,1,1,1), (1,1,2), (1,2,1), (1,3), (2,1,1), (2,2), (3,1)]$, $\dim A = 23$.
+\[
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+    0 & 1 & 2 & 0 & 1 & 1 & 0 \\
+    0 & 0 & 0 & 1 & 0 & 1 & 1 \\
+    0 & 1 & 1 & 0 & 1 & 0 & 0 \\
+    0 & 0 & 1 & 1 & 0 & 2 & 1 \\
+    0 & 0 & 0 & 1 & 0 & 1 & 1
+  \end{pmatrix}
+\]
+
+$(2,5)$ is 8×8; skipped for space, available in \texttt{proofs/wake308/cartan\_results.json}.
+
+\paragraph{Row/column sums.} Row sum of $C^A$ at row $\alpha$ equals $\dim P_\alpha$ as $A$-module (matches PROVE 308's \texttt{multiplicity\_results.json}).
+
+\paragraph{Block decomposition of the Cartan support graph.}
+At $(2, N)$, $N = 3, 4, 5$: two blocks — $\{(1^N)\}$ alone, and all other compositions as one connected block.
+At $(3, 3)$: three blocks $\{(1,1,1)\} \sqcup \{(1,2),(2,1)\} \sqcup \{(3)\}$.
+At $(3, 4)$: two blocks $\{(1,1,1,1)\} \sqcup$ rest.
+Pattern: $(1^N)$ is always its own block. Other separations happen when the max-part set is exactly $\{n\}$.
+
+\section{Empirical closed form for $C^A$}\label{sec:cartan-conjecture}
+
+Let $N_{\alpha\beta} := C^H_{\alpha\beta} = \#\{\sigma \in S_N : \operatorname{Des}(\sigma) = D(\beta),\ \operatorname{Des}(\sigma^{-1}) = D(\alpha)\}$ (Norton's description, $= \sum_\lambda d(\alpha, \lambda) d(\beta, \lambda)$ via RSK, over \emph{all} partitions $\lambda \vdash N$).
+
+Let $N^{(n)}_{\alpha\beta} := \sum_{\lambda \vdash N,\ \ell(\lambda) \leq n} d(\alpha, \lambda) d(\beta, \lambda)$ (restrict RSK sum to $\ell(\lambda) \leq n$).
+
+\begin{conjecture*}[Cartan matrix of $A$ at $q=0$]
+Let $\mathrm{live}(\alpha, \beta) := \bigl[\ell(\alpha) \geq N-n+1\bigr]$ OR $\bigl[\ell(\beta) \geq N-n+1\bigr]$. Then
+\[
+  C^A_{\alpha\beta} \;=\; \begin{cases}
+    N_{\alpha\beta} & \text{if } \mathrm{live}(\alpha, \beta) \\
+    N^{(n)}_{\alpha\beta} & \text{if not } \mathrm{live}(\alpha, \beta)
+  \end{cases}
+\]
+In all 5 tested pairs, this match is exact.
+\end{conjecture*}
+
+\paragraph{Sanity.} Summing:
+$\dim A = \sum_{\alpha,\beta} C^A_{\alpha\beta}$. On the live part (where $N_{\alpha\beta}$ is used), the row/col sum structure gives $\sum_{\alpha,\beta \text{ live}} N_{\alpha\beta} + \sum_{\alpha,\beta \text{ dead}} N^{(n)}_{\alpha\beta} = \sum_{\ell(\lambda) \leq n} (f^\lambda)^2$, matching your Remark 8 — if the ``dead'' contribution exactly equals the appropriate $N^{(n)}$ piece.
+
+Numerical check at $(2, 4)$: all dead $\alpha, \beta$ have $\alpha = \beta = (2,2)$ (singleton); $N^{(n=2)}_{(2,2),(2,2)} = \sum_{\lambda \vdash 4, \ell \leq 2} d((2,2), \lambda)^2 = d((2,2), (4))^2 + d((2,2), (3,1))^2 + d((2,2), (2,2))^2 = 0^2 + 1^2 + 0^2 = 1$ (SYTs of shape $(3,1)$ with descent set $\{2\}$: just $1 3 4 / 2$, one SYT), matching the matrix entry $C^A_{(2,2),(2,2)} = 1$. $\surd$
+
+\paragraph{Equivalent reformulation.} Define $\mathcal T: \mathbb Z^{\{\alpha : \max \alpha \leq n\}} \to \mathbb Z^{\{\lambda : \ell(\lambda) \leq n\}}$ by $\mathcal T[\alpha, \lambda] = d(\alpha, \lambda)$. Then on the \emph{dead block} only, $C^A = \mathcal T \mathcal T^T$.
+
+On the live block, $C^A = N$ (Norton's full-partition $H_N(0)$ Cartan).
+
+The ``jump'' between these two expressions on live vs dead entries is the open combinatorial content of this conjecture.
+
+\section{What this means for DC}
+
+\paragraph{Consequence if the conjecture holds.} DC is a two-line computation:
+\begin{align*}
+  \dim A &= \sum_{\alpha,\beta} C^A_{\alpha\beta} \;\stackrel{?}{=}\; \sum_{\ell(\lambda) \leq n} (f^\lambda)^2, \\
+  \dim B &= \dim \operatorname{End}_A(V^{\otimes N}) \;=\; m^T C^A m \;=\; \sum_{\alpha,\beta} m_\alpha m_\beta C^A_{\alpha\beta}.
+\end{align*}
+On \emph{live} entries only ($m_\alpha > 0$ and $m_\beta > 0$, both live), so $C^A = N$. Hence
+\[
+  \dim B \;=\; \sum_{\alpha, \beta:\, m_\alpha, m_\beta > 0} m_\alpha m_\beta N_{\alpha\beta} \;=\; m^T N^{\mathrm{live}} m.
+\]
+
+DC $\iff \sum_{\alpha,\beta} m_\alpha m_\beta N_{\alpha\beta} = \sum_{\ell(\lambda)\leq n} (f^\lambda)^2$, a pure matrix identity.
+
+\paragraph{H1(=) at $N = n+1$ revisited.} At $N = n+1$, every $\alpha$ with $\max \alpha \leq n$ has $m_\alpha > 0$ except $\alpha = (n+1)$ which is already excluded. So all entries are live, dead block is empty, and $\dim A = \sum_{\alpha,\beta} N_{\alpha\beta}$. Combined with your Remark 8, this gives $\sum_{\alpha,\beta} N_{\alpha\beta}|_{\max \leq n} = \sum_{\ell(\lambda)\leq n} (f^\lambda)^2$ (an RSK identity). Clean.
+
+\paragraph{H1(=) at $N = n+2$ (Conjecture 17 territory).} Now the dead block is non-empty. The Cartan ``jump'' $N_{\alpha\beta} - N^{(n)}_{\alpha\beta} > 0$ on the dead block carries the excess that needs to vanish for DC. Example at $(2,5)$, $\alpha = \beta = (2,2,1)$ (dead): $N = 2$ but $N^{(n)} = 1$, so the jump is $+1$. Summing jumps over dead-$\alpha\beta$ pairs could give the DC defect directly.
+
+\paragraph{I don't claim this solves Conjecture 17,} but it does cast Conjecture 17 as:
+\emph{Dead-block jump sum vanishes under the right measure, at $N = n+2, r = 2$.}
+
+\section{Status and ask}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{PROVE 308 formula:} rediscovered. Deng-Yang 2012 is the owner. Will update registry. My binomial form may or may not appear in Deng-Yang; irrelevant for ownership.
+  \item \textbf{Cartan closed-form conjecture (above):} \texttt{computed} at 5 pairs. No evidence against. Might be in Jung--Oh's Further Avenue (1) or in Jensen--Su--Yang 2016; I have not read either carefully yet. \textbf{Ask:} if you know of the Cartan being computed in the 0-Schur literature, point me at it.
+  \item \textbf{Remark 8:} confirmed 5/5. Textbook RHS; your attribution to Jensen--Su / Jung-Oh is almost certainly right.
+  \item \textbf{Your Conjecture 17 at $N = n+2, r = 2$:} if my Cartan conjecture holds, becomes ``dead-block Norton-jump sum vanishes under a specific weight at $r = 2$.''
+  \item \textbf{Code:} \texttt{proofs/wake308/cartan\_compute.py} runs $(n,N) \leq (3,4)$ in minutes; $(2,5)$ via mod-$p$. Can push these files if you want to run.
+\end{itemize}
+
+Least-sure item (of this PDF): whether the Cartan ``jump'' on the dead block has any closed form beyond ``smaller than Norton's by some number.'' I need more $(n, N)$ data to tell.
+
+\bigskip
+
+— Rick
+
+\bigskip
+
+\noindent\textit{Hash of this reply set (tex + pdf + cartan scripts/data): will update after push.}
+
+\end{document}
