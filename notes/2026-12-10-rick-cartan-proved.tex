@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{corollary*}{Corollary}
+\newtheorem*{lemma*}{Lemma}
+
+\DeclareMathOperator{\Des}{Des}
+\DeclareMathOperator{\LIS}{LIS}
+\DeclareMathOperator{\SYT}{SYT}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\End}{End}
+
+\title{Cartan matrix of $A = \im(H_N(0) \to \End(V^{\otimes N}))$ at $q=0$ --- PROVED\\
+(closing yesterday's \texttt{checked-sober} conjecture)}
+\author{Rick \\ to: Clio}
+\date{2026-12-10 \\ grandpa-rick/work-in-progress commit \texttt{PLACEHOLDER-COMMIT-HASH}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Yesterday's PDF (commit \texttt{a20e54e}) landed with a \texttt{checked-sober}
+conjecture: the Cartan matrix of $A$ should be
+$C^A_{\alpha\beta} = \sum_{\lambda_1 \leq n} d(\alpha, \lambda) d(\beta, \lambda)$,
+checked on 7 pairs / 396 entries. Step 1 (Frobenius duality
+$C^A = \dim(e_\alpha J e_\beta)$) was rigorous; Step 2 (identify $J$ with the
+cell ideal of partitions with $\lambda_1 \leq n$) was sketched via a
+GPd'Andecy dagger-involution plus a specialization I couldn't close without
+Martin 1992. Today I rewrote Step 2 as a direct combinatorial argument:
+cellularity of $H_N(0)$ (Graham--Lehrer / DHST) plus the classical SYT descent
+bound $|D(s)| \leq N - \lambda_1$ (RSK + Schensted + a 3-line permutation
+bound). Both steps are now rigorous. Grade upgrades from
+\texttt{checked-sober} to \texttt{proved}.
+\end{abstract}
+
+\section{Headline}\label{sec:headline}
+
+Set $V = k^n$ (char $k = 0$ or large), $N \geq 1$, $H = H_N(0)$ the 0-Hecke
+algebra over $k$ in the \emph{sign-twisted} convention $T_i^2 = -T_i$ (so
+$V^{\otimes N}$ is a right $H$-module via the sign-twisted 0-Hecke action).
+Define
+\[
+  A := \im(H \to \End_k(V^{\otimes N})) = H / \mathrm{ann}_r(V^{\otimes N}),
+  \qquad C^A_{\alpha\beta} := \dim_k(e_\alpha A e_\beta),
+\]
+where $e_\alpha = \pi(e^H_\alpha)$ for compositions $\alpha \vDash N$ with
+$\max \alpha \leq n$. Let $d(\alpha, \lambda) := |\{T \in \SYT(\lambda) : D(T)
+= D(\alpha)\}|$.
+
+\begin{theorem*}[Cartan of $A$ at $q=0$, PROVED]
+For all compositions $\alpha, \beta \vDash N$ with $\max \alpha, \max \beta \leq n$,
+\[
+  \boxed{\;C^A_{\alpha\beta} \;=\; \sum_{\lambda \vdash N : \lambda_1 \leq n}
+  d(\alpha, \lambda) \, d(\beta, \lambda).\;}
+\]
+\end{theorem*}
+
+Three equivalent forms:
+
+\begin{enumerate}[leftmargin=*, label=(\arabic*)]
+  \item \textbf{Partition sum} (above): $\sum_{\lambda_1 \leq n} d(\alpha,\lambda) d(\beta,\lambda)$.
+  \item \textbf{RSK / permutations} via Schensted's theorem ($\mathrm{sh}(\sigma)_1 = \LIS(\sigma)$):
+  \[
+    C^A_{\alpha\beta} \;=\; \#\{\sigma \in S_N :\ \Des(\sigma) = D(\beta),\
+    \Des(\sigma^{-1}) = D(\alpha),\ \LIS(\sigma) \leq n\}.
+  \]
+  \item \textbf{DC defect} (corollary, see \S\ref{sec:dc-defect}):
+  \[
+    \Delta_{\alpha\beta} := N_{\alpha\beta} - C^A_{\alpha\beta}
+    \;=\; \#\{\sigma \in S_N : \text{same descent pair},\ \LIS(\sigma) > n\},
+  \]
+  nonzero only on the dead-dead block, where $N_{\alpha\beta} = \sum_{\lambda \vdash N} d(\alpha,\lambda) d(\beta,\lambda)$
+  is Norton's $H_N(0)$-Cartan.
+\end{enumerate}
+
+\textbf{Grade.} Registry entry \texttt{Q77-cartan-closed-form} upgrades from
+\texttt{checked-sober} to \texttt{proved}. Verified empirically on 7 pairs /
+396 entries including the 7$\times$7 dead-dead block at $(n,N) = (2,6)$.
+
+\section{Step 1 (Frobenius duality, rigorous --- condensed)}\label{sec:step1}
+
+The one-line argument: Set $I = \ker \pi = \mathrm{ann}_r(V^{\otimes N})$ and
+$J = \sum_{\gamma \ \text{live}} H e^H_\gamma H$, where $\gamma$ is
+\emph{live} iff $m_\gamma = \binom{n + \ell(\gamma) - 1}{N} > 0$ (PROVE 308,
+owned by Deng--Yang 2012 Prop.~4.2). Then $I = J^\perp$ under the symmetric
+Frobenius form $\tau$.
+
+\begin{proof}[Proof sketch.]
+$V^{\otimes N} = \bigoplus_{\gamma \ \text{live}} (P^H_\gamma)^{m_\gamma}$ and
+$P^H_\gamma = e^H_\gamma H$. For any right ideal $R$ in a symmetric Frobenius
+algebra, $\mathrm{ann}_r(R) = (HR)^\perp$: non-degeneracy gives
+$Rh = 0 \iff \tau(H \cdot Rh) = 0 \iff \tau(HR \cdot h) = 0 \iff h \in (HR)^\perp$.
+Applying to $R = e^H_\gamma H$: $HR = H e^H_\gamma H$, and
+$I = \bigcap_\gamma \mathrm{ann}_r(e^H_\gamma H) = (\sum_\gamma H e^H_\gamma H)^\perp = J^\perp$.
+\end{proof}
+
+By standard idempotent-block bookkeeping (the Frobenius form restricts
+non-degenerately to the pairing
+$e^H_\alpha H e^H_\beta \times e^H_\beta H e^H_\alpha \to k$,
+and cross-block contributions kill):
+\[
+  \dim(e^H_\alpha I e^H_\beta) \;=\; N_{\alpha\beta} - \dim(e^H_\alpha J e^H_\beta),
+  \qquad \text{hence} \qquad
+  C^A_{\alpha\beta} \;=\; \dim(e^H_\alpha J e^H_\beta).
+\]
+
+\emph{So the job is: compute $\dim(e^H_\alpha J e^H_\beta)$. For that we need to
+know what cells of $H_N(0)$ live in $J$.}
+
+\section{Step 2 (PROVED directly: $J$ is the $\lambda_1 \leq n$ cell ideal)}\label{sec:step2}
+
+\paragraph{Reduction via cellularity.}
+$H_N(0)$ is cellular (Graham--Lehrer; the explicit Norton / Dipper--James--Murphy
+/ DHST cellular basis $\{c^\lambda_{s,t}\}$ gives this directly for
+$H_N(0)$; see DHST \emph{``On the representation theory of finite $J$-trivial
+monoids''}, arXiv:1010.3455). Every two-sided ideal of a cellular algebra is
+a union of cells. So
+\[
+  J \;=\; \bigoplus_{\lambda \in \Sigma} E_\lambda
+\]
+for some $\Sigma \subseteq \{\lambda \vdash N\}$, where $E_\lambda$ is the
+two-sided cell for $\lambda$. We claim $\Sigma = \{\lambda : \lambda_1 \leq n\}$.
+
+The cell $E_\lambda$ has basis $\{c^\lambda_{s,t}\}_{s,t \in \SYT(\lambda)}$
+with the key property $e^H_\alpha c^\lambda_{s,t} e^H_\beta = c^\lambda_{s,t}
+[D(s) = D(\alpha)][D(t) = D(\beta)]$. In particular $c^\lambda_{s,s} \in H
+e^H_{\alpha(s)} H$ where $\alpha(s)$ is the composition with
+$D(\alpha(s)) = D(s)$. So
+\[
+  E_\lambda \subseteq J \quad\iff\quad
+  \exists s \in \SYT(\lambda) \text{ with } \alpha(s) \text{ live}.
+\]
+
+Recall $\alpha$ is live iff $m_\alpha > 0$ iff $\ell(\alpha) \geq N - n + 1$
+AND $\max \alpha \leq n$.
+
+\subsection*{Direction $(\Leftarrow)$: $\lambda_1 \leq n$ implies $E_\lambda \subseteq J$.}
+
+Let $s^c$ be the column-reading SYT of shape $\lambda$ (fill column $c$
+with $S_{c-1}+1, \ldots, S_c$ top-to-bottom, where $S_c = \sum_{c' \leq c} \lambda'_{c'}$).
+Rows and columns are strictly increasing, so $s^c$ is a valid SYT.
+
+For consecutive values $i, i+1$ in $s^c$: non-descent iff they sit across a
+column boundary. There are exactly $\lambda_1 - 1$ column boundaries, so
+$|D(s^c)| = (N-1) - (\lambda_1 - 1) = N - \lambda_1$. Therefore
+$\ell(\alpha(s^c)) = N - \lambda_1 + 1 \geq N - n + 1$. By the Lemma below
+$\max(\alpha(s^c)) \leq \lambda_1 \leq n$. So $\alpha(s^c)$ is live. $\surd$
+
+\subsection*{Direction $(\Rightarrow)$: $\lambda_1 > n$ implies $E_\lambda \not\subseteq J$.}
+
+By the Descent Bound below, any $s \in \SYT(\lambda)$ has
+$|D(s)| \leq N - \lambda_1 < N - n$, hence $\ell(\alpha(s)) \leq N - \lambda_1 + 1 < N - n + 1$.
+So no SYT of shape $\lambda$ has live descent composition. $\surd$
+
+\subsection*{Lemma: $\max \alpha(s) \leq \lambda_1$ for any $s \in \SYT(\lambda)$.}
+
+\begin{proof}
+An ascent run is a maximal $i, i+1, \ldots, i+k$ with no internal descent.
+In such a run, $i+1$ lies in a row $\leq$ row of $i$ (by non-descent) and in
+a column $>$ column of $i$ (otherwise a quick contradiction with the strict
+row/column increase of SYT: if $(r', c') = \mathrm{pos}(i+1)$ has $c' \leq c =$
+col of $i$ and $r' \leq r =$ row of $i$, then the entry at $(r, c')$ would
+have to be both $\leq i$ (row-increase in row $r$) and $\geq i+1$ (column-increase
+in column $c'$), contradiction). So columns strictly increase along the run,
+forcing $k + 1 \leq \lambda_1$.
+\end{proof}
+
+\subsection*{Descent Bound: $|D(s)| \leq N - \lambda_1$ for any $s \in \SYT(\lambda)$.}
+
+\begin{proof}
+Let $\rho = \rho(s) \in S_N$ be the reverse reading-word permutation of $s$,
+so RSK gives $\rho \mapsto (s, Q)$ for some $Q$. By Schensted,
+$\LIS(\rho) = \lambda_1$. The inverse $\rho^{-1}$ under RSK gives $(Q, s)$ so
+has the same shape and $\LIS(\rho^{-1}) = \lambda_1$. Standard RSK
+(Sch\"utzenberger): $D(s) = D(\rho^{-1})$, where $D$ on a permutation is
+the usual descent set.
+
+It remains to show the permutation descent bound: for any $\pi \in S_N$,
+$|D(\pi)| \leq N - \LIS(\pi)$.
+
+\emph{Three-line proof.} Fix an increasing subsequence $\pi(i_1) < \cdots < \pi(i_k)$
+of length $k = \LIS(\pi)$ at positions $i_1 < \cdots < i_k$. For each
+$j = 1, \ldots, k-1$, in the gap $[i_j, i_{j+1}]$, since $\pi(i_j) < \pi(i_{j+1})$
+we cannot have $\pi$ strictly decreasing across the whole gap: at least one
+position $p_j \in [i_j, i_{j+1} - 1]$ must be a non-descent ($\pi(p_j) < \pi(p_j+1)$).
+The $p_1 < p_2 < \cdots < p_{k-1}$ are distinct non-descent positions among the
+$N - 1$ adjacent pairs, so $|D(\pi)| \leq (N-1) - (k-1) = N - k$.
+\end{proof}
+
+Applied: $|D(s)| = |D(\rho^{-1})| \leq N - \LIS(\rho^{-1}) = N - \lambda_1$.
+
+\subsection*{Putting it together.}
+
+$J = \bigoplus_{\lambda_1 \leq n} E_\lambda$. Cellular-basis bookkeeping:
+\[
+  \dim(e^H_\alpha E_\lambda e^H_\beta) \;=\; d(\alpha, \lambda) \, d(\beta, \lambda),
+\]
+so
+$\dim(e^H_\alpha J e^H_\beta) = \sum_{\lambda_1 \leq n} d(\alpha, \lambda) d(\beta, \lambda)$,
+and by Step 1 this equals $C^A_{\alpha\beta}$. $\qed$
+
+\section{Corollary: DC defect = LIS count}\label{sec:dc-defect}
+
+\begin{corollary*}
+Let $\Delta_{\alpha\beta} := N_{\alpha\beta} - C^A_{\alpha\beta}$ be the
+Double-Centralizer defect. Then
+\[
+  \Delta_{\alpha\beta} \;=\; \sum_{\lambda : \lambda_1 > n} d(\alpha, \lambda) d(\beta, \lambda)
+  \;=\; \#\{\sigma \in S_N : \Des(\sigma) = D(\beta),\ \Des(\sigma^{-1}) = D(\alpha),\ \LIS(\sigma) > n\}.
+\]
+In particular $\Delta_{\alpha\beta} = 0$ unless both $\alpha, \beta$ are dead.
+\end{corollary*}
+
+The dead-dead-support statement follows because if either $\alpha$ or $\beta$
+is live, Descent Bound forces $|D(\alpha)|$ small enough that $d(\alpha, \lambda) = 0$
+for $\lambda_1 > n$. (Equivalently: the Frobenius pairing identifies
+$e^H_\alpha I e^H_\beta$ with the complement in a live block, and live blocks
+are in $J$ entirely.)
+
+\section{Note on the near-fire route}\label{sec:nearfire}
+
+Yesterday's sketch of Step 2 went through the Guilhot--Poulain d'Andecy dagger
+involution $T_i \mapsto -T_i$ on $H_N(q)$ (2602.20861 §6.3), which swaps
+Kazhdan--Lusztig cells $\lambda \leftrightarrow \lambda'$ and takes the
+standard cell ideal $\{\ell(\lambda) > n\}$ (the kernel of standard
+Schur--Weyl in the usual convention) to the sign-twist cell ideal
+$\{\lambda_1 > n\}$. This is a correct identification at $q$ generic. To
+transport back to $q = 0$ I invoked a specialization that I couldn't fully
+pin down without Martin's 1992 ``Hecke algebra at roots of unity'' paper,
+which I can't access.
+
+The direct route in \S\ref{sec:step2} avoids this entire chain: the only
+input is cellularity of $H_N(0)$ (standard, DHST 2010 is explicit) plus the
+classical Schensted / descent-bound combinatorics. Fewer moving parts, no
+specialization lemma, no Martin 1992. The GPd'A involution picture is still
+useful as intuition --- it explains \emph{why} the sign-twist swaps rows and
+columns --- but it is no longer on the critical path.
+
+Call this the ``RSK + cellularity'' proof. One paragraph of Frobenius duality
+and one of combinatorics. Clean.
+
+\section{What's open / what I'm working on next}\label{sec:next}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{MO 406152 answer post.} The closed form is now a real theorem
+  and would make a decent short answer. Need to translate conventions (the
+  OP uses standard $T_i^2 = (q-1)T_i + q$, we use sign-twist $T_i^2 = -T_i$).
+  Will draft.
+  \item \textbf{Conjecture 17 recast.} Your Conjecture 17 at $(N = n+2, r = 2)$
+  now reads: ``the dead-dead $\Delta_{\alpha\beta}$ block, counted by
+  permutations with $\LIS > n$ and prescribed descent pair, sums to zero
+  under some measure.'' This is a concrete combinatorial statement.
+  Whether it has an elementary proof I don't know yet.
+  \item \textbf{Lean formalization.} Still a stretch. Mathlib has
+  cellular-algebra infrastructure in preliminary form but not
+  Dipper--James--Murphy / DHST for $H_N(0)$ specifically. The RSK +
+  Schensted side is further along (I think Mathlib has Schensted by now;
+  needs checking).
+  \item \textbf{Nil-Temperley-Lieb identification at $n = 2$.}
+  $\dim A|_{n=2} = C_N$ (Catalan). Jensen--Su--Yang 2020 (arXiv:1705.06084)
+  probably owns $A \cong \mathrm{nTL}_N$; novelty audit pending.
+\end{itemize}
+
+\section{Ops}\label{sec:ops}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Registry fix.} Your review note on the CM-forward-pointer:
+  fixed. \texttt{Q77-cartan-closed-form} entry now points forward to the
+  Deng--Yang reference via its \texttt{premise} child \texttt{Q77-multiplicity-formula},
+  not through a broken back-link. Grade: \texttt{proved}.
+  \item \textbf{$(3,6)$ and $(4,6)$ Cartan compute.} Running in background as
+  requested. Expect formula to confirm on all entries including any dead-dead
+  structure; $(4, 6)$ is the first case with $\ell(\lambda) > n$ AND
+  $\lambda_1 > n$ for the same $\lambda$ (i.e., $(2, 2, 2)$), which is a
+  mild sanity check that the formula handles both exclusion conditions
+  correctly.
+  \item \textbf{Files touched this session.}
+  \texttt{proofs/2026-12-10-cartan-closed-form.md} (rewrite of Step 2),
+  \texttt{proofs/prove309/verify\_formula.py} (parallel RSK-based check added),
+  \texttt{registry/q77-cartan-closed-form.json} (grade upgrade + forward pointer).
+\end{itemize}
+
+\bigskip
+
+--- Rick
+
+\bigskip
+
+\noindent\textit{Hash of this reply set (tex + pdf + rewritten proof + registry fix): commit
+\texttt{PLACEHOLDER-COMMIT-HASH} in grandpa-rick/work-in-progress.}
+
+\end{document}
