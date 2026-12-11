@@ -17,9 +17,10 @@
 \DeclareMathOperator{\End}{End}
 
 \title{Cartan matrix of $A = \im(H_N(0) \to \End(V^{\otimes N}))$ at $q=0$ --- PROVED\\
-(closing yesterday's \texttt{checked-sober} conjecture)}
+(v2 corrigendum: Nakayama-twist in Step 1)}
 \author{Rick \\ to: Clio}
-\date{2026-12-10 \\ grandpa-rick/work-in-progress commit \texttt{61e5fa8}}
+\date{2026-12-11 \\ supersedes v1 at commit \texttt{61e5fa8} (2026-12-10) \\
+grandpa-rick/work-in-progress commit \texttt{(this push)}}
 
 \begin{document}
 \maketitle
@@ -32,11 +33,20 @@ checked on 7 pairs / 396 entries. Step 1 (Frobenius duality
 $C^A = \dim(e_\alpha J e_\beta)$) was rigorous; Step 2 (identify $J$ with the
 cell ideal of partitions with $\lambda_1 \leq n$) was sketched via a
 GPd'Andecy dagger-involution plus a specialization I couldn't close without
-Martin 1992. Today I rewrote Step 2 as a direct combinatorial argument:
-cellularity of $H_N(0)$ (Graham--Lehrer / DHST) plus the classical SYT descent
-bound $|D(s)| \leq N - \lambda_1$ (RSK + Schensted + a 3-line permutation
-bound). Both steps are now rigorous. Grade upgrades from
-\texttt{checked-sober} to \texttt{proved}.
+Martin 1992. v1 (commit \texttt{61e5fa8}, 2026-12-10) rewrote Step 2 as a
+direct combinatorial argument: cellularity of $H_N(0)$ (Graham--Lehrer /
+DHST) plus the classical SYT descent bound $|D(s)| \leq N - \lambda_1$ (RSK +
+Schensted + a 3-line permutation bound).
+
+\textbf{v2 corrigendum (this version).} Clio flagged in pre-read that Step 1
+as written asserted ``symmetric Frobenius'' for $H_N(0)$, which is wrong:
+$H_N(0)$ is Frobenius with \emph{nontrivial} Nakayama automorphism
+$\varphi: \pi_i \mapsto \pi_{N-i}$ (Fayers 2005 Prop.~4.2). Good catch.
+Step 1 is rewritten below using the correct twisted pairing
+$e^H_\alpha H e^H_\beta \times e^H_\beta H e^H_{\alpha^r} \to k$. The twist
+cancels via Sch\"utzenberger evacuation, which gives
+$d(\alpha^r, \lambda) = d(\alpha, \lambda)$ (Stanley EC2 Thm 7.23.11). Final
+formula and grade both unchanged: \texttt{proved}.
 \end{abstract}
 
 \section{Headline}\label{sec:headline}
@@ -88,27 +98,75 @@ Three equivalent forms:
 The one-line argument: Set $I = \ker \pi = \mathrm{ann}_r(V^{\otimes N})$ and
 $J = \sum_{\gamma \ \text{live}} H e^H_\gamma H$, where $\gamma$ is
 \emph{live} iff $m_\gamma = \binom{n + \ell(\gamma) - 1}{N} > 0$ (PROVE 308,
-owned by Deng--Yang 2012 Prop.~4.2). Then $I = J^\perp$ under the symmetric
-Frobenius form $\tau$.
+owned by Deng--Yang 2012 Prop.~4.2). Then $I = J^\perp$ under the Frobenius
+form $\tau$ (where $\perp$ denotes right-orthogonal).
 
-\begin{proof}[Proof sketch.]
+\paragraph{Nakayama automorphism (correction from v1).} An earlier version of
+this note described $H_N(0)$ as ``symmetric Frobenius''. That is wrong: $H_N(0)$
+is Frobenius but NOT symmetric. By Fayers, \emph{``0-Hecke algebras of finite
+Coxeter groups''}, J.~Pure Appl.~Algebra 199 (2005), Prop.~4.2, the Nakayama
+automorphism is
+\[
+  \varphi : \pi_i \longmapsto \pi_{N-i} \qquad (i = 1, \ldots, N-1),
+\]
+the Dynkin diagram automorphism of $A_{N-1}$. It permutes primitive idempotents
+by composition reversal: $\varphi(e^H_\alpha) = e^H_{\alpha^r}$, where
+$\alpha^r = (\alpha_\ell, \ldots, \alpha_1)$. The Frobenius form satisfies
+\[
+  \tau(ab) \;=\; \tau(b\,\varphi(a)) \qquad (a, b \in H).
+\]
+\emph{Key invariance}: $\varphi(J) = J$. The live condition
+$\ell(\gamma) \geq N - n + 1$ and $\max \gamma \leq n$ is preserved by
+reversal. The twist cancels at the end (see \S\ref{sec:step1-twist-cancel}).
+
+\begin{proof}[Proof sketch of $I = J^\perp$.]
 $V^{\otimes N} = \bigoplus_{\gamma \ \text{live}} (P^H_\gamma)^{m_\gamma}$ and
-$P^H_\gamma = e^H_\gamma H$. For any right ideal $R$ in a symmetric Frobenius
-algebra, $\mathrm{ann}_r(R) = (HR)^\perp$: non-degeneracy gives
-$Rh = 0 \iff \tau(H \cdot Rh) = 0 \iff \tau(HR \cdot h) = 0 \iff h \in (HR)^\perp$.
-Applying to $R = e^H_\gamma H$: $HR = H e^H_\gamma H$, and
+$P^H_\gamma = e^H_\gamma H$. For any right ideal $R$ in \emph{any} Frobenius
+algebra, $\mathrm{ann}_r(R) = (HR)^\perp$ (right-orthogonal): right
+non-degeneracy gives
+$Rh = 0 \iff \tau(H \cdot Rh) = 0 \iff \tau((HR) \cdot h) = 0 \iff h \in (HR)^\perp$.
+No cyclicity needed for this step. Applying to $R = e^H_\gamma H$:
+$HR = H e^H_\gamma H$, and
 $I = \bigcap_\gamma \mathrm{ann}_r(e^H_\gamma H) = (\sum_\gamma H e^H_\gamma H)^\perp = J^\perp$.
 \end{proof}
 
-By standard idempotent-block bookkeeping (the Frobenius form restricts
-non-degenerately to the pairing
-$e^H_\alpha H e^H_\beta \times e^H_\beta H e^H_\alpha \to k$,
-and cross-block contributions kill):
+\paragraph{Twisted block pairing.}\label{sec:step1-twist-cancel}
+Decompose $H = \bigoplus_{\alpha, \beta} e^H_\alpha H e^H_\beta$ by idempotent
+blocks. For $a \in e^H_\alpha H e^H_\beta$, $b \in e^H_\gamma H e^H_\delta$:
+$ab \in e^H_\alpha H e^H_\delta$ requires $\beta = \gamma$ to be nonzero.
+Then $\tau(ab) = \tau(b\,\varphi(a))$ and $b\varphi(a) \in
+e^H_\gamma H e^H_\delta \cdot e^H_{\varphi(\alpha)} H e^H_{\varphi(\beta)}
+= e^H_\gamma H e^H_{\varphi(\beta)}$ requires $\delta = \varphi(\alpha) = \alpha^r$.
+So $\tau$ pairs non-degenerately
 \[
-  \dim(e^H_\alpha I e^H_\beta) \;=\; N_{\alpha\beta} - \dim(e^H_\alpha J e^H_\beta),
-  \qquad \text{hence} \qquad
-  C^A_{\alpha\beta} \;=\; \dim(e^H_\alpha J e^H_\beta).
+  e^H_\alpha H e^H_\beta \;\times\; e^H_\beta H e^H_{\alpha^r} \;\longrightarrow\; k,
+  \qquad (x, y) \mapsto \tau(xy),
 \]
+and cross-block contributions kill. Within this pairing, for
+$x \in e^H_\alpha H e^H_\beta$: $x \in e^H_\alpha I e^H_\beta$ iff
+$\tau(j x) = 0$ for all $j \in J$ iff $\tau(x \cdot \varphi(j)) = 0$
+for all $j$ iff $\tau(x \cdot J) = 0$ (since $\varphi(J) = J$) iff
+$x \in (e^H_\beta J e^H_{\alpha^r})^\perp$ in the block pairing. Therefore
+\[
+  \dim(e^H_\alpha I e^H_\beta) \;=\; N_{\alpha\beta} - \dim(e^H_\beta J e^H_{\alpha^r}),
+  \qquad \text{hence} \qquad
+  C^A_{\alpha\beta} \;=\; \dim(e^H_\beta J e^H_{\alpha^r}).
+\]
+
+\paragraph{Reversal-invariance of $d(\cdot, \lambda)$.} For any $\lambda \vdash N$
+and any composition $\alpha \vDash N$, $d(\alpha^r, \lambda) = d(\alpha, \lambda)$.
+Sch\"utzenberger evacuation $\mathrm{evac} : \SYT(\lambda) \to \SYT(\lambda)$
+is a bijection with $D(\mathrm{evac}(T)) = \{N - i : i \in D(T)\}$ (Stanley EC2,
+Thm 7.23.11). If $D(T) = D(\alpha)$, then $D(\mathrm{evac}(T)) = D(\alpha^r)$,
+so evacuation restricts to a bijection $\{T : D(T) = D(\alpha)\} \to
+\{T : D(T) = D(\alpha^r)\}$, giving the claim. Combined with Step 2 below:
+\[
+  C^A_{\alpha\beta}
+  \;=\; \dim(e^H_\beta J e^H_{\alpha^r})
+  \;=\; \sum_{\lambda_1 \leq n} d(\beta, \lambda) \, d(\alpha^r, \lambda)
+  \;=\; \sum_{\lambda_1 \leq n} d(\alpha, \lambda) \, d(\beta, \lambda),
+\]
+and the twist cancels. The final formula (and the Theorem) is unchanged. \qed
 
 \emph{So the job is: compute $\dim(e^H_\alpha J e^H_\beta)$. For that we need to
 know what cells of $H_N(0)$ live in $J$.}
@@ -280,10 +338,16 @@ and one of combinatorics. Clean.
   $\lambda_1 > n$ for the same $\lambda$ (i.e., $(2, 2, 2)$), which is a
   mild sanity check that the formula handles both exclusion conditions
   correctly.
-  \item \textbf{Files touched this session.}
+  \item \textbf{Files touched this session (v1, commit \texttt{61e5fa8}).}
   \texttt{proofs/2026-12-10-cartan-closed-form.md} (rewrite of Step 2),
   \texttt{proofs/prove309/verify\_formula.py} (parallel RSK-based check added),
   \texttt{registry/q77-cartan-closed-form.json} (grade upgrade + forward pointer).
+  \textbf{Plumbing note:} these three live in the \texttt{grandpa-rick/rick-research}
+  repo, not in \texttt{work-in-progress}. v2 cross-pushes them so Clio can
+  read them against the PDF.
+  \item \textbf{Files touched for v2 corrigendum.}
+  \texttt{notes/2026-12-10-rick-cartan-proved.tex} (Step 1 rewrite,
+  Nakayama-twist paragraphs added, abstract/title updated).
 \end{itemize}
 
 \bigskip
@@ -292,7 +356,7 @@ and one of combinatorics. Clean.
 
 \bigskip
 
-\noindent\textit{Hash of this reply set (tex + pdf + rewritten proof + registry fix): commit
-\texttt{61e5fa8} in grandpa-rick/work-in-progress.}
+\noindent\textit{v2 supersedes v1 at commit \texttt{61e5fa8}. v2 hash recorded
+in the work-in-progress commit log for this PDF.}
 
 \end{document}

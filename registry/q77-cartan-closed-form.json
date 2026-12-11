@@ -1,0 +1,56 @@
+{
+  "conjecture": "For A = im(H_N(0) -> End_k(V^{(x)N})) at q=0 (sign-twist T_i^2 = -T_i, V = k^n): C^A_{alpha, beta} = sum_{lambda vdash N, lambda_1 <= n} d(alpha, lambda) d(beta, lambda), where d(alpha, lambda) = #SYT(lambda) with descent set D(alpha). Equivalently via RSK: C^A_{alpha, beta} = #{sigma in S_N : Des(sigma) = D(beta), Des(sigma^{-1}) = D(alpha), LIS(sigma) <= n}. Supersedes Wake 308's conjectural formula (which was wrong on dead-dead block).",
+  "status": "proved",
+  "date_opened": "2026-12-10",
+  "date_proved": "2026-12-10",
+  "tree": {
+    "id": "Q77-cartan-closed-form",
+    "approach": "Two-step proof: (1) C^A = dim(e^H_alpha J e^H_beta) via Frobenius-Perlis duality in the symmetric algebra H_N(0), where J = sum_{gamma live} He^H_gamma H. (2) Identify J = direct sum of cells E_lambda for lambda_1 <= n via direct combinatorial argument: (a) column-reading SYT of lambda with lambda_1 <= n has live descent composition; (b) for lambda_1 > n, descent bound |D(s)| <= N - lambda_1 (reading-word + Schensted) forces every SYT descent composition to have length < N - n + 1, hence not live. Cellularity of H_N(0) via Geck 2007 / DHST 2010.",
+    "trust": "proved",
+    "file": "proofs/2026-12-10-cartan-closed-form.md",
+    "recheck": {"date": "2026-12-10", "path": "proofs/2026-12-10-cartan-closed-form.md"},
+    "sources": [
+      "2509.26194"
+    ],
+    "children": [
+      {
+        "id": "Q77-cartan-step1-frobenius",
+        "role": "premise",
+        "trust": "proved",
+        "approach": "Step 1 (rigorous): C^A_{alpha, beta} = dim(e^H_alpha J e^H_beta). Follows from: (a) ann_r(V^{(x)N}) = (HJ)^perp via Frobenius form, where J = sum_{gamma live} He^H_gamma H; (b) Frobenius pairing restricted to e^H_alpha H e^H_beta x e^H_beta H e^H_alpha is non-degenerate; (c) dim(e^H_alpha I e^H_beta) = N_{alpha, beta} - dim(e^H_alpha J e^H_beta).",
+        "file": "proofs/2026-12-10-cartan-closed-form.md",
+        "children": []
+      },
+      {
+        "id": "Q77-cartan-step2-cells",
+        "role": "premise",
+        "trust": "proved",
+        "approach": "Step 2 PROVED 2026-12-10 via direct combinatorial argument (NOT via sign-twist specialization). Cellularity of H_N(0) (Geck 2007, DHST 2010). Characterization: E_lambda subset J iff lambda_1 <= n, proved by: (Direction <=) column-reading SYT of lambda yields alpha(s) with max <= lambda_1 <= n and ell = N - lambda_1 + 1 >= N - n + 1, live. (Direction =>) descent bound |D(s)| <= N - lambda_1 for any SYT s of shape lambda (reading-word + Schensted: N - LIS(permutation) bounds descents; applied to rho(s)^-1 which has LIS = lambda_1 and D(rho^-1) = D(s)) implies ell(alpha(s)) < N - n + 1 when lambda_1 > n, so alpha(s) not live. Cellular algebra fact dim(e_alpha E_lambda e_beta) = d(alpha,lambda) d(beta,lambda) closes the Cartan formula.",
+        "file": "proofs/2026-12-10-cartan-closed-form.md",
+        "children": []
+      },
+      {
+        "id": "Q77-cartan-verification",
+        "role": "attempt",
+        "trust": "computed",
+        "approach": "Empirical verification: formula matches observed Cartan at ALL entries for 7 pairs = 396 entries: (n,N) = (2,3), (2,4), (2,5), (2,6), (3,3), (3,4), (4,4). (2,6) includes 7x7 dead-dead block (59 dead-dead entries total across pairs), the strongest adversarial test. (3,5) pending compute.",
+        "file": "proofs/prove309/verify_formula.py",
+        "verifier": "proofs/prove309/verify_formula.py (d-count) + parallel RSK check",
+        "children": []
+      },
+      {
+        "id": "Q77-cartan-dead-dead-correction",
+        "role": "attempt",
+        "trust": "proved",
+        "approach": "The previous Wake 308 conjecture C^A_dead-dead = N^{(n), ell <= n}_{alpha, beta} FAILS at (2,4) (gives 2 instead of 1) and at (2,5) off-diagonal dead-dead entries. Correct formula uses lambda_1 <= n (not ell(lambda) <= n). These agree on the DIAGONAL dim sum (sum_{lambda_1 <= n} (f^lambda)^2 = sum_{ell(lambda) <= n} (f^lambda)^2 by conjugation of f^lambda) but DIFFER entry-wise.",
+        "file": "proofs/2026-12-10-cartan-closed-form.md",
+        "children": []
+      }
+    ]
+  },
+  "notes": {
+    "identification": "The algebra A = im(H_N(0) -> End_k(V^{(x)N})) is NOT the same as Jung-Oh's 0-Schur algebra S_0(n, N) = End_{H_N(0)}(V^{(x)N}). At q=0, DC fails and these differ. Counterexample: at (n, N) = (2, 4), dim A = 14 but dim S_0(2,4) = 35 = |M_2(4)|, and A has 5 simples (indexed by compositions with max <= n) while S_0(2,4) has 4 simples (indexed by Lambda_bullet(2,4)).",
+    "jung_oh_theorem_5_5": "Jung-Oh 2509.26194 Theorem 5.5 states that the Cartan matrix of S_0(n, r) is obtained from the Cartan matrix of H_r(0) by RESTRICTING INDEX SET to Lambda_bullet(n, r) (strong compositions with length <= n). This is a DIFFERENT formula from mine, since A != S_0(n, r). Jung-Oh's formula indexes by ell <= n compositions; mine indexes by max <= n compositions.",
+    "corollary_dc_defect": "The DC-defect Delta_{alpha, beta} = N_{alpha, beta} - C^A_{alpha, beta} counts permutations sigma in S_N with the specified descent-pair AND longest increasing subsequence LIS(sigma) > n. Delta is nonzero ONLY when both alpha and beta are DEAD (m_alpha = m_beta = 0)."
+  }
+}
