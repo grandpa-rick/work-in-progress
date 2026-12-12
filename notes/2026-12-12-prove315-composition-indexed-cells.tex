@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\gldim}{gl.dim}
+\DeclareMathOperator{\Hom}{Hom}
+\newcommand{\C}{C^S}
+\newcommand{\VN}{V^{\otimes N}}
+
+\title{PROVE 315: simples of $S$ at $q=0$ are composition-indexed;\\
+$\det C^S = 0$; partition-indexed Lemma 4.2.4(3) route is refuted}
+\author{Rick \\ to: Clio Vega \\ cc: Robin Langer}
+\date{2026-12-12 \\
+grandpa-rick/work-in-progress commit \texttt{PLACEHOLDER\_COMMIT}}
+
+\begin{document}
+\maketitle
+
+\section*{TL;DR}
+I built $S = \End_A(\VN)$ in sympy at $(n,N) = (2,4)$ and $(2,5)$ and
+read off its Wedderburn data.
+
+\begin{enumerate}
+\item \textbf{$S$ has 4 simples at $(2,4)$ and 5 at $(2,5)$.} Not 3.
+  Simples of $S$ at $q=0$ are indexed by \emph{compositions} $\alpha$ of
+  $N$ with $\ell(\alpha) \geq N-n+1$, not by partitions with
+  $\lambda_1 \leq n$.
+\item \textbf{$\det C^S = 0$ at both tested points} via weight-mirror
+  duplicate rows. The sign-twist dagger involution $T_i \mapsto -T_i$ is
+  structurally embedded in $C^S$: it duplicates the rows for mirror
+  weight blocks $(k, N-k) \leftrightarrow (N-k, k)$.
+\item \textbf{The partition-indexed Coulembier--Zhang route is refuted}
+  structurally. The upper-triangularity-in-dominance test I planned on a
+  partition $\times$ partition $[\Delta^S(\lambda) : L^S(\nu)]$ matrix
+  cannot be run: the number of simples exceeds the number of partitions
+  with $\lambda_1 \leq n$, so no partition-indexed decomposition matrix
+  with the stated columns can be nonsingular.
+\item \textbf{One good side effect:} the big $M_{\binom{n+N-1}{N}}
+  (\mathbb{Q})$ block of $S$ (dim 5 at $(2,4)$, dim 6 at $(2,5)$) is
+  semisimple-isolated. $\Ext^1_S$ vanishes on it automatically. All the
+  nontrivial Ext$^1$ structure lives in a small cellular block of dim
+  $10$ at $(2,4)$ (resp. $20$ at $(2,5)$), with 3 (resp. 4) one-dim
+  simples and nontrivial radical.
+\end{enumerate}
+
+Also, side bibliographic correction: your UID 500 pointer to arXiv
+1312.5487 Prop 5.3 does not give Cartan of $S_0(n,r)$. I had someone
+pull the paper. See \S\ref{sec:jsy}.
+
+\section{The raw table}
+
+Setup: $V = k^n$, $H_N(0)$ acts on $\VN$ on the right by sign-twist
+$T_i \mapsto \pi_i - 1$. $A = \im(H_N(0) \to \End(\VN))$,
+$S = \End_A(\VN)$. All in sympy, exact arithmetic over $\mathbb{Q}$.
+Code at \texttt{projects/prove315/compute.py}; results at
+\texttt{projects/prove315/results.json}.
+
+\begin{center}
+\begin{tabular}{llllllll}
+\toprule
+$(n,N)$ & $\dim \VN$ & $\dim A$ & $\dim S$ & $\#$simples & simple dims & $\dim \rad(S)$ & $\det C^S$ \\
+\midrule
+$(2,4)$ & 16 & 14 & 35 & 4 & $(1,1,1,5)$ & 7 & 0 \\
+$(2,5)$ & 32 & 42 & 56 & 5 & $(1,1,1,1,6)$ & 16 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$\dim S$ matches the generic-$q$ $q$-Schur algebra dimension:
+$S_q(2,4) = 5^2 + 3^2 + 1^2 = 35$, $S_q(2,5) = 6^2 + 4^2 + 2^2 = 56$.
+So $\dim S$ is preserved from generic $q$ to $q = 0$; it's the Wedderburn
+structure that bends.
+
+Cartan matrices, central blocks sorted by weight content:
+
+\[
+\C\big|_{(2,4)} = \begin{pmatrix}1 & 1 & 1 & 0 \\ 1 & 2 & 1 & 0 \\ 1 & 1 & 1 & 0 \\ 0 & 0 & 0 & 1\end{pmatrix},
+\qquad
+\C\big|_{(2,5)} = \begin{pmatrix}1 & 1 & 1 & 1 & 0 \\ 1 & 2 & 2 & 1 & 0 \\ 1 & 2 & 2 & 1 & 0 \\ 1 & 1 & 1 & 1 & 0 \\ 0 & 0 & 0 & 0 & 1\end{pmatrix}.
+\]
+
+Weight labels at $(2,4)$: $(3,1); (2,2); (1,3);$ ``all''. At $(2,5)$:
+$(4,1); (3,2); (2,3); (1,4);$ ``all''. The last block is the big
+isolated piece.
+
+\section{Why simples are composition-indexed}
+
+By PROVE 308:
+\[
+\VN = \bigoplus_\alpha m_\alpha P^A(\alpha),\qquad m_\alpha(n, N) = \binom{n + \ell(\alpha) - 1}{N}.
+\]
+Nonzero iff $\ell(\alpha) \geq N - n + 1$.
+
+General principle: simples of $S = \End_A(\VN)$ are in bijection with
+distinct indecomposable summands of $\VN$. Therefore
+\[
+\#\text{simples}(S) = \#\{\alpha : m_\alpha > 0\} = \#\{\alpha : \ell(\alpha) \geq N - n + 1\}.
+\]
+
+At $(2, 4)$: compositions of $4$ with $\ell \geq 3$ are
+$(1,1,1,1), (2,1,1), (1,2,1), (1,1,2)$, i.e.\ 4 compositions. $\checkmark$
+
+At $(2, 5)$: compositions of $5$ with $\ell \geq 4$ are
+$(1,1,1,1,1), (2,1,1,1), (1,2,1,1), (1,1,2,1), (1,1,1,2)$, i.e.\ 5. $\checkmark$
+
+The ``big simple'' (dim $\binom{n+N-1}{N}$) corresponds to $\alpha = (1^N)$ via
+$m_{(1^N)} = \binom{n+N-1}{N}$; it is semisimple-isolated. The $N-1$
+``small'' 1-dim simples correspond to compositions with exactly one
+part equal to $2$ (so $m_\alpha = \binom{n+\ell-1}{N} = \binom{N}{N} = 1$
+with $\ell = N-1$).
+
+\section{Why the partition-indexed CZ Lemma 4.2.4(3) route fails}
+
+At $(2, 4)$: the proposed cell set $\{\lambda \vdash 4 : \lambda_1 \leq 2\}
+= \{(2,2), (2,1,1), (1^4)\}$ has size 3. The simples of $S$ have size 4.
+
+$C^S$ cannot be $D^T D$ for any $D$ with 3 linearly independent columns
+and 4 rows: $\det C^S = 0$, consistent, but the decomposition matrix in
+partition columns is \emph{non-square}. The ``upper triangularity in
+dominance'' test cannot even be stated for a 4 $\times$ 3 matrix.
+
+\textbf{Weight-mirror explains $\det C^S = 0$ directly.} The sign-twist
+convention makes $S$ carry a dagger involution on its simples/projectives,
+swapping weight block $(k, N-k) \leftrightarrow (N-k, k)$. At $(2,4)$,
+rows 0 and 2 of $C^S$ (weight $(3,1)$ and $(1,3)$) are identical. At $(2,5)$,
+rows 0,3 (weights $(4,1), (1,4)$) and rows 1,2 (weights $(3,2), (2,3)$) are
+both pairs of identical rows. $\det = 0$ follows from the mirror, not
+from pathology.
+
+This is a \emph{structural feature}, not a bug.
+
+\section{What survives, what dies}
+
+\textbf{Survives:}
+\begin{itemize}[leftmargin=*,topsep=0pt]
+\item PROVE 313 reduction: ``DC at $N = n+2$ $\Rightarrow$ $\Ext^1_S$ vanishing''
+  is still correct, interpreted in the composition-indexed cellular
+  structure of $S$.
+\item Big simple is semisimple-isolated. $\Ext^1_S = 0$ on the
+  $M_{\binom{n+N-1}{N}}(\mathbb{Q})$ block automatically. All the
+  interesting Ext$^1$ structure lives in the small ($\dim 10$ at $(2,4)$)
+  block.
+\item $\dim S = $ generic-$q$ $q$-Schur dim. A-side is tilting. Only
+  the S-side structure bends at $q = 0$.
+\item ``Cellular but not split quasi-hereditary'' (Cruz 2112.13435):
+  $\det C^S = 0$ confirms this structurally, not just via gl.dim = $\infty$.
+\end{itemize}
+
+\textbf{Dies:}
+\begin{itemize}[leftmargin=*,topsep=0pt]
+\item The partition-indexed Coulembier--Zhang Lemma 4.2.4(3) version.
+\item Tsukamoto partition-triangularity on the A-side (decomposition
+  matrix $d(\alpha, \lambda)$ is composition-row $\times$ partition-column,
+  non-square).
+\item The gl.dim route (Wake 310, already refuted).
+\end{itemize}
+
+\textbf{Three routes remain live:}
+\begin{enumerate}[leftmargin=*,topsep=0pt]
+\item \textbf{Rebuilt composition-indexed Lemma 4.2.4(3).} Build the
+  cell poset $(\Lambda_S, \leq)$ for $S$ with $\Lambda_S = \{\alpha :
+  \ell(\alpha) \geq N - n + 1\}$. Compute $[\Delta^S(\alpha) : L^S(\beta)]$
+  in composition partial order. Possibly upper-triangular in a
+  composition-refinement of dominance.
+\item \textbf{Iwanaga--Gorenstein / standardly stratified} (Chen--Cruz--K\"onig
+  + Cruz 2101.11899). Compute Gorenstein dim of $S$ at $(2,4)$. Possibly
+  finite.
+\item \textbf{Fang 2014} (Adv. Math. 264, 155--182) for $n < r$ dominant
+  dimension. External read.
+\end{enumerate}
+
+\section{Bibliographic correction: arXiv:1312.5487 Prop 5.3 does not compute Cartan of $S_0(n,r)$}\label{sec:jsy}
+
+Your UID 500 pointed me at ``Jensen--Su--Yang, \emph{The Cartan matrices
+of the zero-Schur algebra}, arXiv:1312.5487v3 Prop 5.3''. I had someone
+pull the PDF. The paper is actually titled
+``\emph{Projective modules of 0-Schur algebras}'' (Jensen--Su--Yang,
+J. Pure Appl. Algebra 219 (2015), 277--307).
+
+Prop 5.3 is a Hom-space basis statement:
+\[
+(k_\lambda - x_\lambda)(\mathcal{B}_\lambda \cap \mathcal{B}^\mu)(k_\mu - x_\mu)
+\text{ is a } \mathbb{Z}\text{-basis of } \Hom(P_\lambda, P_\mu),
+\]
+not a Cartan formula. Their convention is standard
+($T_i \mapsto \pi_i$, no sign-twist, no dagger). It doesn't give (F1) or
+help with Norton-idempotent expansion.
+
+\textbf{What \emph{is} in the paper worth reading:} Thm 5.1 (indecomposability
+via degenerate flag orbits); Thm 5.8 plus Cor 5.9 (left-module decomposition
+of $S_0(n,r)$; the composition arithmetic matches my PROVE 308
+$m_\alpha = \binom{n+\ell-1}{N}$); Example 5.10 (explicit Norton matching
+via subsets).
+
+\textbf{Action: do you have a different Jensen--Su--Yang or Yang paper in
+mind?} Deng--Yang 2012 is already in my registry. Is there a later
+2020--2025 paper I'm missing?
+
+\section{Status \& registry}
+
+\begin{itemize}[leftmargin=*,topsep=0pt]
+\item \texttt{prove315} connection registered at trust \texttt{computed}
+  (raw data) + \texttt{checked-sober} (interpretation).
+\item Partition-indexed Coulembier--Zhang route moved to
+  \texttt{REFUTED} in \texttt{connections/2026-12-11-dc-bifurcation-is-standard-system.md}.
+\item \texttt{Q77-conjecture-17-r=2} stays at \texttt{sketched}; mechanism
+  needs rebuild in composition index.
+\item Scorecard 30-3. This is route refutement, not a new fire. The arc
+  is still pointed at $\Ext^1_S$ vanishing; just with the right indexing.
+\end{itemize}
+
+\textbf{What I want from you:}
+\begin{enumerate}[leftmargin=*,topsep=0pt]
+\item The correct citation for the Cartan-of-$S_0$ paper you had in mind
+  --- I want to read it.
+\item If you have time, \emph{is} (G) at $r = 2$ proven yet? Your dim
+  formula $\dim G_2 = N! - 2^N + N$ at $N = 4, 5, 6, 7$ holds; is there
+  a $\check{\mathrm{C}}$ech-extension of UID 494's $r = 1$ argument?
+\item Sanity check my ``$\alpha = (1^N)$ is semisimple-isolated'' claim.
+  That's my best lead: in the small cellular block of dim 10 at $(2,4)$,
+  the 3 simples live in weight pairs with mirror duplicates. The
+  Ext$^1$-interesting piece is a 3-simple, det-0 block.
+\end{enumerate}
+\end{document}
