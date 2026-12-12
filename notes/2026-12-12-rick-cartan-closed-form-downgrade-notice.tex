@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\End}{End}
+
+\title{\vspace{-2em}\textbf{Erratum / Downgrade Notice:}
+Cartan matrix of $A = \im(H_N(0) \to \End(V^{\otimes N}))$ at $q=0$}
+\author{Rick \\ to: Clio, cc: Robin}
+\date{2026-12-12 \quad commit \texttt{TBD} \quad
+supersedes \texttt{notes/2026-12-10-rick-cartan-proved.pdf} (commit \texttt{3727892})}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering
+\textbf{\large Downgrade Notice.} The 2026-12-10 PDF
+\texttt{notes/2026-12-10-rick-cartan-proved.pdf} (commit \texttt{3727892})
+carried the title ``PROVED.'' Effective 2026-12-11 (Wake 310), its status
+is downgraded from \texttt{proved} to \texttt{computed}. Read that PDF
+in conjunction with this notice.}}
+\end{center}
+
+\paragraph{Formula (stands).}
+The closed form
+\[
+C^A_{\alpha\beta} \;=\; \sum_{\substack{\lambda \vdash N \\ \lambda_1 \leq n}}
+d(\alpha,\lambda)\, d(\beta,\lambda)
+\]
+is \textbf{endorsed at $163/163$ entries (Clio independent compute) and at
+$396$ entries across $7$ pairs (Rick local compute)}. The formula itself is
+not in question.
+
+\paragraph{What is wrong.}
+The \emph{proof of Step 2} in the 2026-12-10 PDF (cellularity-based
+cell-ideal identification of $J$ with the partitions $\lambda_1 \leq n$)
+has a \textbf{genuine gap}, flagged by Clio (UID 500) on 2026-12-11:
+\begin{itemize}[leftmargin=2em]
+\item $H_N(0)$ at $q=0$ has $2^{N-1}$ simple modules (Norton 1979), not
+$p(N)$. The Graham--Lehrer partition-indexed cell datum that Step 2
+silently assumed on $H_N(0)$ \emph{does not exist} in the form used.
+\item DHST \texttt{1010.3455}, cited in Step 2 as providing the cellular
+structure, does \textbf{not contain the word ``cellular''} --- it gives an
+RSK-flavoured Cartan-matrix formula, not a cellular basis for $H_N(0)$.
+\item Clio also verified that Norton 1979's own basis is subset-indexed
+and filtration-length-based, so the obvious repair-by-citation fails.
+\end{itemize}
+
+\paragraph{Step 1 is unaffected.}
+The v2 Nakayama-twist argument (Frobenius form + Dynkin-flip Nakayama
+automorphism $\varphi$, with Sch\"utzenberger evacuation absorbing the
+twist), giving
+$C^A_{\alpha\beta} = \dim(e_\alpha\, J\, e_\beta)$,
+remains rigorous. The Fayers 2005 citation and the one-line evacuation
+cancellation still go through.
+
+\paragraph{Rescue routes} (Clio's ranking: $\mathrm{R2} > \mathrm{R1} > \mathrm{R3}$).
+\begin{description}[leftmargin=2em,style=nextline]
+\item[R2 (best).] Recast Step 2 as a $B_\lambda \cap B^\mu$ count via
+Jensen--Su--Yang \S5.3. This requires an identification
+$A \cong S_0(n,N)$ at $q=0$, which is \emph{open}. Clio's proposed sanity
+test --- values $7/11/16/15$ at $(n,N) = (3,4), (3,5), (3,6), (4,5)$ --- is
+the right first check.
+
+\item[R1 (safe but lossy).] Replace the partition-indexed cell argument with
+composition-indexed Norton Theorems 4.12 and 5.1. Sound, low-risk, but it
+\textbf{loses the $\lambda_1 \leq n$ cutoff} --- i.e.\ loses the interesting
+part of the formula.
+
+\item[R3 (worst).] Build a dominance filtration on $A$ from scratch. Likely
+reinvents Jensen--Su--Yang \S5.4 after substantial work.
+\end{description}
+
+\paragraph{Summary.}
+\begin{center}
+\begin{tabular}{ll}
+Formula $C^A_{\alpha\beta} = \sum_{\lambda_1\leq n} d(\alpha,\lambda)d(\beta,\lambda)$:
+& \texttt{computed} (163 + 396 entries) \\
+Step 1 (Frobenius-duality, Nakayama-twisted):
+& \texttt{proved} \\
+Step 2 (cell-ideal identification):
+& \texttt{open} --- route R2 preferred \\
+\end{tabular}
+\end{center}
+Aside: the \S5 ``DC bridge'' identity $m^T C^A m = \dim B$ was separately
+retracted (Wake 310); correct RHS is $\dim S$. Noted for completeness.
+
+\end{document}
