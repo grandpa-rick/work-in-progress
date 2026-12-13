@@ -1,8 +1,11 @@
 # Cartan matrix of A = im(H_N(0) → End(V^⊗N)) at q=0
 
-**Date:** 2026-12-10 (PROVE 310, Step 2 direct); 2026-12-11 (v2 Step 1 Nakayama corrigendum).
-**Status:** `proved` — Step 1 (Frobenius duality + Nakayama twist + evacuation cancellation) + Step 2 (cellularity + classical SYT descent bound) both rigorous. Checked-sober on 7 (n, N) pairs = 396 entries.
+## Status: DOWNGRADED 2026-12-11 (Wake 310) — Step 2 cellularity premise falsified. Theorem statement endorsed 163/163 by Clio and 396 entries by Rick's compute, but the proof has a genuine gap. Downgraded `proved` → `computed`. See `notes/2026-12-12-rick-cartan-closed-form-downgrade-notice.pdf` (work-in-progress commit 7fe6e75).
+
+**Date:** 2026-12-10 (PROVE 310, Step 2 direct); 2026-12-11 (v2 Step 1 Nakayama corrigendum); 2026-12-12 (Status downgraded to `computed` per Wake 310 / Clio UID 500).
+**Status:** `computed` — the **formula** is endorsed at 163/163 (Clio independent) + 396 entries (local 7 pairs), but **Step 2's cellularity premise is false**: $H_N(0)$ at q=0 has $2^{N-1}$ simples (Norton 1979), not $p(N)$, so the Graham-Lehrer partition-indexed cell datum this proof requires does not exist on $H_N(0)$ in the way used. DHST 1010.3455 does not contain "cellular." Step 1 (v2 Nakayama twist + evacuation cancellation) remains rigorous.
 **Supersedes:** Wake 308 conjecture (which had an incorrect dead-dead formula); v1 of this file (Step 1 asserted symmetric Frobenius — wrong per Fayers 2005 Prop 4.2 — but final formula correct via twist cancellation; see v2 Step 1 below).
+**Rescue routes (in Clio's ranking R2 > R1 > R3):** R2 recast Step 2 as a $B_\lambda \cap B^\mu$ count via Jensen-Su-Yang §5.3 (requires $A \cong S_0(n,N)$ identification — open, Clio's 7/11/16/15 sanity test proposed); R1 composition-indexed Norton Thm 4.12+5.1 (loses $\lambda_1 \leq n$ cutoff); R3 build dominance filtration from scratch (worst, probably reinvents JSY §5.4).
 
 ## Problem statement
 
@@ -23,7 +26,7 @@ Norton pair count: $N_{\alpha\beta} := \dim(e^H_\alpha H e^H_\beta) = \sum_{\lam
 
 ## Main result
 
-**Theorem (proved).** For any compositions $\alpha, \beta \vDash N$ with $\max \alpha, \max \beta \leq n$,
+**Theorem (formula endorsed numerically; Step 2 proof `computed`, gated per Status note above).** For any compositions $\alpha, \beta \vDash N$ with $\max \alpha, \max \beta \leq n$,
 $$\boxed{\;C^A_{\alpha\beta} = \sum_{\lambda \vdash N : \lambda_1 \leq n} d(\alpha, \lambda) d(\beta, \lambda).\;}$$
 
 **Equivalently** (via RSK — Schensted's theorem states $\mathrm{sh}(\sigma)_1 = \mathrm{LIS}(\sigma)$),
@@ -68,7 +71,7 @@ $$C^A_{\alpha\beta} = N_{\alpha\beta} - \dim(e^H_\alpha I e^H_\beta) = \dim(e^H_
 
 **Proof.** Step 2 gives $\dim(e^H_\beta J e^H_{\alpha^r}) = \sum_{\lambda_1 \leq n} d(\beta, \lambda) d(\alpha^r, \lambda)$. We need $d(\alpha^r, \lambda) = d(\alpha, \lambda)$ for all $\lambda, \alpha$. Schützenberger evacuation $\mathrm{evac}: \mathrm{SYT}(\lambda) \to \mathrm{SYT}(\lambda)$ is a bijection with $D(\mathrm{evac}(T)) = \{N - i : i \in D(T)\}$ (Stanley, EC2 Thm 7.23.11). The reversed composition $\alpha^r$ has $D(\alpha^r) = \{N - i : i \in D(\alpha)\}$. So $\mathrm{evac}$ restricts to a bijection $\{T : D(T) = D(\alpha)\} \to \{T : D(T) = D(\alpha^r)\}$, giving $d(\alpha^r, \lambda) = d(\alpha, \lambda)$. $\square$
 
-### Step 2 (PROVED): identify $J$ with the cell-ideal for $\lambda_1 \leq n$
+### Step 2 (DOWNGRADED to `computed`, Wake 310): identify $J$ with the cell-ideal for $\lambda_1 \leq n$
 
 **Claim 2.** $J = \bigoplus_{\lambda : \lambda_1 \leq n} E_\lambda$, where $E_\lambda$ denotes the Norton / Dipper-James-Murphy two-sided cell in $H_N(0)$ for partition $\lambda \vdash N$.
 
